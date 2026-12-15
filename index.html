@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đăng Ký Sách Năm Học</title>
+<!-- Thư viện SheetJS để xuất .xlsx -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f4f8; color: #1a202c; padding: 20px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1 { text-align: center; color: #2b6cb0; margin-bottom: 8px; font-size: 28px; }
+  .subtitle { text-align: center; color: #718096; margin-bottom: 24px; }
+
+  .tabs {
+    display: flex; gap: 8px; margin-bottom: 20px;
+    justify-content: center; flex-wrap: wrap;
+  }
+  .tab {
+    padding: 10px 20px; border: none; border-radius: 8px;
+    background: #e2e8f0; cursor: pointer; font-weight: 600;
+    font-size: 14px; transition: all 0.2s;
+  }
+  .tab:hover { background: #cbd5e0; }
+  .tab.active { background: #2b6cb0; color: white; }
+
+  .card {
+    background: white; border-radius: 12px; padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;
+  }
+  .form-group { margin-bottom: 20px; }
+  label {
+    display: block; font-weight: 600; margin-bottom: 8px;
+    color: #2d3748; font-size: 14px;
+  }
+  input, select, textarea {
+    width: 100%; padding: 12px; border: 1px solid #cbd5e0;
+    border-radius: 8px; font-size: 15px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid #2b6cb0; border-color: transparent;
+  }
+  select:disabled, input:disabled {
+    background: #edf2f7; cursor: not-allowed; color: #a0aec0;
+  }
+
+  .radio-group {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .radio-card { position: relative; cursor: pointer; }
+  .radio-card input {
+    position: absolute; opacity: 0; pointer-events: none;
+  }
+  .radio-card .radio-content {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 20px 12px;
+    border: 2px solid #cbd5e0; border-radius: 10px;
+    transition: all 0.2s; text-align: center;
+  }
+  .radio-card .radio-icon { font-size: 32px; margin-bottom: 8px; }
+  .radio-card .radio-label { font-weight: 700; font-size: 15px; }
+  .radio-card input:checked + .radio-content.yes {
+    border-color: #38a169; background: #f0fff4;
+  }
+  .radio-card input:checked + .radio-content.no {
+    border-color: #e53e3e; background: #fff5f5;
+  }
+
+  button.primary {
+    background: #2b6cb0; color: white; border: none;
+    padding: 14px 24px; border-radius: 8px; font-size: 16px;
+    font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px;
+    transition: background 0.2s;
+  }
+  button.primary:hover { background: #2c5282; }
+  button.primary:disabled { background: #a0aec0; cursor: not-allowed; }
+
+  button.danger {
+    background: #e53e3e; color: white; border: none;
+    padding: 10px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600;
+  }
+  button.danger:hover { background: #c53030; }
+
+  button.small {
+    background: #edf2f7; color: #2d3748; border: none;
+    padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; font-weight: 600; margin-right: 8px;
+  }
+  button.small:hover { background: #e2e8f0; }
+
+  button.copy-btn {
+    background: #2b6cb0; color: white; border: none;
+    padding: 10px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600;
+  }
+  button.copy-btn:hover { background: #2c5282; }
+
+  button.download-btn {
+    background: #38a169; color: white; border: none;
+    padding: 10px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600;
+  }
+  button.download-btn:hover { background: #2f855a; }
+
+  button.excel-btn {
+    background: #217346; color: white; border: none;
+    padding: 10px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600;
+  }
+  button.excel-btn:hover { background: #185c37; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td {
+    padding: 12px; text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  th { background: #edf2f7; font-weight: 600; }
+  tr:hover { background: #f7fafc; }
+
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 12px;
+    font-size: 12px; font-weight: 700;
+  }
+  .badge.done { background: #c6f6d5; color: #22543d; }
+  .badge.pending { background: #fed7d7; color: #742a2a; }
+  .badge.none { background: #e2e8f0; color: #4a5568; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .stat {
+    background: white; padding: 18px; border-radius: 10px;
+    text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .stat-num { font-size: 30px; font-weight: 700; color: #2b6cb0; }
+  .stat-label { font-size: 13px; color: #718096; margin-top: 6px; }
+
+  .hidden { display: none; }
+  .empty { text-align: center; color: #a0aec0; padding: 40px 20px; }
+
+  .toast {
+    position: fixed; top: 20px; right: 20px; padding: 14px 20px;
+    background: #38a169; color: white; border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000;
+    font-weight: 600;
+  }
+  .toast.error { background: #e53e3e; }
+
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+  }
+  .toolbar h3 { margin: 0; }
+
+  .search-box {
+    padding: 8px 12px; border: 1px solid #cbd5e0;
+    border-radius: 8px; font-size: 14px; min-width: 200px;
+  }
+
+  .copy-zone {
+    background: #f7fafc; border: 1px dashed #cbd5e0;
+    border-radius: 10px; padding: 16px; margin-bottom: 20px;
+  }
+  .copy-zone h4 { margin-bottom: 10px; color: #2d3748; font-size: 15px; }
+  .copy-zone .hint {
+    font-size: 13px; color: #718096; margin-bottom: 12px;
+  }
+  .copy-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .lock-box { max-width: 400px; margin: 40px auto; text-align: center; }
+  .lock-box .lock-icon { font-size: 48px; margin-bottom: 16px; }
+  .lock-box input {
+    text-align: center; font-size: 20px; letter-spacing: 4px;
+    font-weight: 700;
+  }
+  .lock-box .error-msg {
+    color: #e53e3e; font-size: 13px; margin-top: 8px;
+    min-height: 18px;
+  }
+
+  .class-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .class-card {
+    background: #edf2f7; border: 2px solid #cbd5e0;
+    border-radius: 10px; padding: 16px; cursor: pointer;
+    text-align: center; transition: all 0.2s;
+  }
+  .class-card:hover {
+    background: #e2e8f0; border-color: #2b6cb0;
+    transform: translateY(-2px);
+  }
+  .class-card.active {
+    background: #2b6cb0; color: white; border-color: #2b6cb0;
+  }
+  .class-card .class-name {
+    font-size: 18px; font-weight: 700; margin-bottom: 4px;
+  }
+  .class-card .class-info {
+    font-size: 12px; opacity: 0.8;
+  }
+
+  .admin-section {
+    background: #f7fafc; border-radius: 10px;
+    padding: 16px; margin-bottom: 16px;
+  }
+  .admin-section h4 {
+    margin-bottom: 12px; color: #2d3748; font-size: 15px;
+  }
+  .inline-form {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .inline-form input {
+    flex: 1; min-width: 150px;
+  }
+  .inline-form button {
+    margin-top: 0; width: auto; padding: 10px 20px;
+  }
+
+  .student-list {
+    max-height: 400px; overflow-y: auto;
+    border: 1px solid #e2e8f0; border-radius: 8px;
+    background: white;
+  }
+  .student-item {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 10px 12px;
+    border-bottom: 1px solid #edf2f7;
+  }
+  .student-item:last-child { border-bottom: none; }
+  .student-item:hover { background: #f7fafc; }
+  .student-item .name { font-weight: 500; }
+  .student-item .actions {
+    display: flex; gap: 6px;
+  }
+  .student-item button {
+    background: #fed7d7; color: #742a2a; border: none;
+    padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 12px; font-weight: 600;
+  }
+  .student-item button:hover { background: #feb2b2; }
+
+  .class-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #edf2f7; padding: 6px 12px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; margin: 4px;
+  }
+  .class-pill button {
+    background: transparent; border: none; cursor: pointer;
+    color: #e53e3e; font-weight: 700; font-size: 16px;
+    padding: 0 2px;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .card { padding: 16px; }
+    .radio-group { grid-template-columns: 1fr; }
+    h1 { font-size: 22px; }
+    .class-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📚 Đăng Ký Sách Năm Học</h1>
+  <p class="subtitle">Chọn lớp → Chọn tên → Có/Không đăng ký</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('form', this)">📝 Đăng ký</button>
+    <button class="tab" onclick="showTab('teacher', this)">🔒 Giáo viên</button>
+    <button class="tab" onclick="showTab('admin', this)">⚙️ Quản trị</button>
+  </div>
+
+  <!-- TAB 1: FORM ĐĂNG KÝ -->
+  <div id="tab-form" class="card">
+    <div class="form-group">
+      <label>1️⃣ Chọn lớp *</label>
+      <select id="className" onchange="onClassChange()">
+        <option value="">-- Chọn lớp --</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>2️⃣ Chọn tên học sinh *</label>
+      <select id="studentName" disabled onchange="onStudentChange()">
+        <option value="">-- Chọn lớp trước --</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="questionBox" style="display:none">
+      <label>3️⃣ Bạn có đăng ký mua sách không? *</label>
+      <div class="radio-group">
+        <label class="radio-card">
+          <input type="radio" name="register" value="yes">
+          <div class="radio-content yes">
+            <div class="radio-icon">✅</div>
+            <div class="radio-label">CÓ đăng ký</div>
+          </div>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="register" value="no">
+          <div class="radio-content no">
+            <div class="radio-icon">❌</div>
+            <div class="radio-label">KHÔNG đăng ký</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <button class="primary" id="submitBtn" onclick="submitOrder()"
+            style="display:none">🚀 Gửi đăng ký</button>
+
+    <div id="alreadyDoneBox" style="display:none; background:#f0fff4;
+         border:1px solid #9ae6b4; border-radius:10px; padding:16px;
+         margin-top:16px; text-align:center; color:#22543d; font-weight:600">
+      ✅ Bạn đã đăng ký rồi!
+      <div style="font-size:13px; font-weight:normal; margin-top:6px; color:#2f855a"
+           id="alreadyDoneText"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: GIÁO VIÊN -->
+  <div id="tab-teacher" class="card hidden">
+    <div id="teacherLock" class="lock-box">
+      <div class="lock-icon">🔒</div>
+      <h3 style="margin-bottom: 12px; color: #2d3748">Nhập mật khẩu giáo viên</h3>
+      <input type="password" id="teacherPassInput"
+             placeholder="••••••"
+             onkeypress="if(event.key==='Enter')checkTeacherPass()">
+      <div class="error-msg" id="teacherPassError"></div>
+      <button class="primary" onclick="checkTeacherPass()" style="margin-top: 12px">
+        🔓 Mở khóa
+      </button>
+    </div>
+
+    <div id="teacherContent" class="hidden">
+      <div class="toolbar">
+        <h3>📊 Xem theo lớp</h3>
+        <button class="small" onclick="lockTeacher()">🔒 Khóa lại</button>
+      </div>
+
+      <div class="stats" id="teacherOverallStats"></div>
+
+      <p style="font-size: 13px; color: #718096; margin-bottom: 12px">
+        👇 Bấm vào lớp để xem chi tiết
+      </p>
+      <div class="class-grid" id="classGrid"></div>
+
+      <div id="classDetail" class="hidden">
+        <div class="toolbar" style="margin-top: 24px">
+          <h3 id="classDetailTitle">Chi tiết lớp</h3>
+          <div>
+            <button class="excel-btn" onclick="downloadCurrentClassExcel()">
+              📊 Tải Excel lớp này
+            </button>
+            <button class="copy-btn" onclick="copyPendingCurrentClass()"
+                    style="margin-left: 8px">
+              📋 Copy HS chưa ĐK
+            </button>
+          </div>
+        </div>
+
+        <div class="stats" id="classDetailStats"></div>
+
+        <div style="overflow-x:auto">
+          <table id="classDetailTable">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Họ tên</th>
+                <th>Có đăng ký</th>
+                <th>Không đăng ký</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot id="classDetailFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0">
+        <button class="excel-btn" onclick="downloadAllExcel()">
+          📊 Tải Excel tất cả lớp (nhiều sheet)
+        </button>
+        <button class="download-btn" onclick="downloadAllCSV()" style="margin-left: 8px">
+          ⬇️ Tải CSV (mỗi lớp 1 file)
+        </button>
+        <button class="copy-btn" onclick="copyPendingAll()" style="margin-left: 8px">
+          📋 Copy tất cả HS chưa ĐK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: QUẢN TRỊ -->
+  <div id="tab-admin" class="card hidden">
+    <div id="adminLock" class="lock-box">
+      <div class="lock-icon">🔐</div>
+      <h3 style="margin-bottom: 12px; color: #2d3748">Nhập mật khẩu quản trị</h3>
+      <p style="font-size: 13px; color: #718096; margin-bottom: 12px">
+        Chỉ quản trị mới thêm/xóa lớp và học sinh
+      </p>
+      <input type="password" id="adminPassInput"
+             placeholder="••••••"
+             onkeypress="if(event.key==='Enter')checkAdminPass()">
+      <div class="error-msg" id="adminPassError"></div>
+      <button class="primary" onclick="checkAdminPass()" style="margin-top: 12px">
+        🔓 Mở khóa
+      </button>
+    </div>
+
+    <div id="adminContent" class="hidden">
+      <div class="toolbar">
+        <h3>⚙️ Quản trị dữ liệu</h3>
+        <button class="small" onclick="lockAdmin()">🔒 Khóa lại</button>
+      </div>
+
+      <div class="admin-section">
+        <h4>🏫 Quản lý lớp</h4>
+        <div class="inline-form" style="margin-bottom: 12px">
+          <input id="newClassInput" placeholder="Tên lớp mới (VD: 10A5)"
+                 onkeypress="if(event.key==='Enter')addClass()">
+          <button class="primary" onclick="addClass()">➕ Thêm lớp</button>
+        </div>
+        <div id="classPills"></div>
+      </div>
+
+      <div class="admin-section">
+        <h4>👨‍🎓 Quản lý học sinh</h4>
+
+        <div class="inline-form" style="margin-bottom: 12px">
+          <select id="adminStudentClass" style="max-width: 150px">
+            <option value="">-- Chọn lớp --</option>
+          </select>
+          <input id="newStudentInput" placeholder="Họ tên học sinh"
+                 onkeypress="if(event.key==='Enter')addStudent()">
+          <button class="primary" onclick="addStudent()">➕ Thêm HS</button>
+        </div>
+
+        <p style="font-size: 13px; color: #718096; margin-bottom: 8px">
+          Hoặc dán nhiều HS cùng lúc (mỗi dòng 1 tên, lớp chọn ở trên):
+        </p>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px">
+          <textarea id="bulkStudentInput"
+            placeholder="Nguyễn Văn A&#10;Trần Thị B&#10;Lê Văn C"
+            style="height: 80px; font-family: monospace; font-size: 13px"></textarea>
+          <button class="primary" onclick="bulkAddStudents()"
+                  style="margin-top: 0; width: auto; padding: 10px 20px">
+            ➕ Thêm hàng loạt
+          </button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+          <div style="font-size: 13px; color: #718096">
+            Danh sách HS lớp <b id="adminListClassLabel">--</b>:
+          </div>
+          <select id="adminListClassSelect" style="max-width: 150px; padding: 6px 10px"
+                  onchange="renderAdminStudentList()">
+            <option value="">-- Chọn lớp --</option>
+          </select>
+        </div>
+        <div class="student-list" id="adminStudentList">
+          <div class="empty">Chọn lớp để xem danh sách</div>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <h4>🔐 Đổi mật khẩu</h4>
+
+        <label style="font-size: 13px; margin-bottom: 4px">
+          Mật khẩu giáo viên (để xem dữ liệu):
+        </label>
+        <div class="inline-form" style="margin-bottom: 12px">
+          <input id="teacherPassSetting" placeholder="Mặc định: 123456">
+          <button class="primary" onclick="saveTeacherPass()">💾 Lưu</button>
+        </div>
+
+        <label style="font-size: 13px; margin-bottom: 4px">
+          Mật khẩu quản trị (để thêm/xóa):
+        </label>
+        <div class="inline-form">
+          <input id="adminPassSetting" placeholder="Mặc định: admin123">
+          <button class="primary" onclick="saveAdminPass()">💾 Lưu</button>
+        </div>
+      </div>
+
+      <div class="admin-section" style="border: 1px solid #fed7d7; background: #fff5f5">
+        <h4 style="color: #e53e3e">⚠️ Vùng nguy hiểm</h4>
+        <button class="danger" onclick="clearRegistrations()">
+          🗑️ Xóa tất cả đăng ký
+        </button>
+        <button class="danger" onclick="resetAll()" style="margin-left: 8px">
+          💥 Reset toàn bộ
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== CẤU HÌNH ==========
+const DEFAULT_CLASSES = [
+  '10A1', '10A2', '10A3', '10A4',
+  '11A1', '11A2', '11A3', '11A4',
+  '12A1', '12A2', '12A3', '12A4'
+];
+
+const DEFAULT_STUDENTS = [
+  'Nguyễn Văn A,10A1',
+  'Trần Thị B,10A1',
+  'Lê Văn C,10A2',
+  'Phạm Thị D,11A1',
+  'Hoàng Văn E,12A1'
+];
+
+const DEFAULT_TEACHER_PASS = '123456';
+const DEFAULT_ADMIN_PASS = 'admin123';
+
+// ========== STORAGE ==========
+const LS = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch { return fallback; }
+  },
+  set(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+};
+
+let state = {
+  classes: LS.get('classes', DEFAULT_CLASSES),
+  students: LS.get('students', DEFAULT_STUDENTS.map(s => {
+    const [name, cls] = s.split(',');
+    return { name: name.trim(), className: cls.trim() };
+  })),
+  registrations: LS.get('registrations', []),
+  teacherPass: LS.get('teacherPass', DEFAULT_TEACHER_PASS),
+  adminPass: LS.get('adminPass', DEFAULT_ADMIN_PASS),
+  isTeacherUnlocked: false,
+  isAdminUnlocked: false,
+  currentTeacherClass: null
+};
+
+// ========== TABS ==========
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+
+  if (tab === 'teacher') {
+    if (state.isTeacherUnlocked) {
+      document.getElementById('teacherLock').classList.add('hidden');
+      document.getElementById('teacherContent').classList.remove('hidden');
+      loadTeacher();
+    } else {
+      document.getElementById('teacherLock').classList.remove('hidden');
+      document.getElementById('teacherContent').classList.add('hidden');
+      document.getElementById('teacherPassInput').value = '';
+      document.getElementById('teacherPassError').textContent = '';
+    }
+  }
+  if (tab === 'admin') {
+    if (state.isAdminUnlocked) {
+      document.getElementById('adminLock').classList.add('hidden');
+      document.getElementById('adminContent').classList.remove('hidden');
+      loadAdmin();
+    } else {
+      document.getElementById('adminLock').classList.remove('hidden');
+      document.getElementById('adminContent').classList.add('hidden');
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminPassError').textContent = '';
+    }
+  }
+}
+
+// ========== FORM ==========
+function renderForm() {
+  const select = document.getElementById('className');
+  select.innerHTML = '<option value="">-- Chọn lớp --</option>' +
+    state.classes.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function onClassChange() {
+  const className = document.getElementById('className').value;
+  const studentSelect = document.getElementById('studentName');
+  const questionBox = document.getElementById('questionBox');
+  const submitBtn = document.getElementById('submitBtn');
+  const alreadyBox = document.getElementById('alreadyDoneBox');
+
+  questionBox.style.display = 'none';
+  submitBtn.style.display = 'none';
+  alreadyBox.style.display = 'none';
+  document.querySelectorAll('input[name="register"]').forEach(r => r.checked = false);
+
+  if (!className) {
+    studentSelect.innerHTML = '<option value="">-- Chọn lớp trước --</option>';
+    studentSelect.disabled = true;
+    return;
+  }
+
+  const studentsInClass = state.students
+    .filter(s => s.className === className)
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+
+  if (studentsInClass.length === 0) {
+    studentSelect.innerHTML = '<option value="">-- Lớp này chưa có HS --</option>';
+    studentSelect.disabled = true;
+    return;
+  }
+
+  studentSelect.innerHTML = '<option value="">-- Chọn tên --</option>' +
+    studentsInClass.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+  studentSelect.disabled = false;
+}
+
+function onStudentChange() {
+  const className = document.getElementById('className').value;
+  const name = document.getElementById('studentName').value;
+  const questionBox = document.getElementById('questionBox');
+  const submitBtn = document.getElementById('submitBtn');
+  const alreadyBox = document.getElementById('alreadyDoneBox');
+
+  if (!name) {
+    questionBox.style.display = 'none';
+    submitBtn.style.display = 'none';
+    alreadyBox.style.display = 'none';
+    return;
+  }
+
+  const existing = state.registrations.find(r =>
+    r.name.toLowerCase() === name.toLowerCase() &&
+    r.className === className
+  );
+
+  if (existing) {
+    questionBox.style.display = 'none';
+    submitBtn.style.display = 'none';
+    alreadyBox.style.display = 'block';
+    document.getElementById('alreadyDoneText').textContent =
+      `Bạn đã chọn "${existing.registered ? 'CÓ đăng ký' : 'KHÔNG đăng ký'}" lúc ` +
+      `${new Date(existing.timestamp).toLocaleString('vi-VN')}. ` +
+      `Nếu muốn đổi, hãy báo giáo viên.`;
+  } else {
+    alreadyBox.style.display = 'none';
+    questionBox.style.display = 'block';
+    submitBtn.style.display = 'block';
+  }
+}
+
+function submitOrder() {
+  const className = document.getElementById('className').value;
+  const name = document.getElementById('studentName').value;
+  const regValue = document.querySelector('input[name="register"]:checked')?.value;
+
+  if (!className) return toast('Vui lòng chọn lớp', 'error');
+  if (!name) return toast('Vui lòng chọn tên', 'error');
+  if (!regValue) return toast('Vui lòng chọn CÓ hoặc KHÔNG', 'error');
+
+  const registered = regValue === 'yes';
+
+  state.registrations.push({
+    name, className, registered,
+    timestamp: new Date().toISOString()
+  });
+
+  LS.set('registrations', state.registrations);
+  toast(registered ? '✅ Đã đăng ký mua sách!' : '✅ Đã ghi nhận: không đăng ký');
+
+  document.getElementById('className').value = '';
+  onClassChange();
+}
+
+// ========== GIÁO VIÊN ==========
+function checkTeacherPass() {
+  const input = document.getElementById('teacherPassInput').value;
+  const errorEl = document.getElementById('teacherPassError');
+
+  if (input === state.teacherPass) {
+    state.isTeacherUnlocked = true;
+    document.getElementById('teacherLock').classList.add('hidden');
+    document.getElementById('teacherContent').classList.remove('hidden');
+    loadTeacher();
+  } else {
+    errorEl.textContent = '❌ Mật khẩu không đúng';
+    document.getElementById('teacherPassInput').value = '';
+  }
+}
+
+function lockTeacher() {
+  state.isTeacherUnlocked = false;
+  state.currentTeacherClass = null;
+  document.getElementById('teacherLock').classList.remove('hidden');
+  document.getElementById('teacherContent').classList.add('hidden');
+  document.getElementById('teacherPassInput').value = '';
+  document.getElementById('teacherPassError').textContent = '';
+}
+
+function loadTeacher() {
+  const regMap = buildRegMap();
+
+  let countYes = 0, countNo = 0, countNone = 0;
+  state.students.forEach(s => {
+    const k = keyOf(s);
+    if (k in regMap) {
+      if (regMap[k].registered) countYes++; else countNo++;
+    } else countNone++;
+  });
+
+  document.getElementById('teacherOverallStats').innerHTML = `
+    <div class="stat"><div class="stat-num" style="color:#38a169">${countYes}</div><div class="stat-label">✅ Có đăng ký</div></div>
+    <div class="stat"><div class="stat-num" style="color:#e53e3e">${countNo}</div><div class="stat-label">❌ Không đăng ký</div></div>
+    <div class="stat"><div class="stat-num" style="color:#a0aec0">${countNone}</div><div class="stat-label">⏳ Chưa phản hồi</div></div>
+    <div class="stat"><div class="stat-num">${state.students.length}</div><div class="stat-label">Tổng học sinh</div></div>
+  `;
+
+  const classesWithStudents = [...new Set(state.students.map(s => s.className))].sort();
+  document.getElementById('classGrid').innerHTML = classesWithStudents.map(cls => {
+    const students = state.students.filter(s => s.className === cls);
+    let yes = 0, no = 0, none = 0;
+    students.forEach(s => {
+      const k = keyOf(s);
+      if (k in regMap) {
+        if (regMap[k].registered) yes++; else no++;
+      } else none++;
+    });
+    const active = state.currentTeacherClass === cls ? 'active' : '';
+    return `<div class="class-card ${active}" onclick="selectClass('${escapeAttr(cls)}')">
+      <div class="class-name">${escapeHtml(cls)}</div>
+      <div class="class-info">${students.length} HS • ✅${yes} ❌${no} ⏳${none}</div>
+    </div>`;
+  }).join('');
+
+  if (state.currentTeacherClass) {
+    renderClassDetail(state.currentTeacherClass);
+  } else {
+    document.getElementById('classDetail').classList.add('hidden');
+  }
+}
+
+function selectClass(className) {
+  state.currentTeacherClass = className;
+  document.querySelectorAll('.class-card').forEach(el => {
+    const name = el.querySelector('.class-name').textContent;
+    if (name === className) el.classList.add('active');
+    else el.classList.remove('active');
+  });
+  renderClassDetail(className);
+}
+
+function renderClassDetail(className) {
+  const detail = document.getElementById('classDetail');
+  detail.classList.remove('hidden');
+
+  document.getElementById('classDetailTitle').textContent = `📋 Lớp ${className}`;
+
+  const regMap = buildRegMap();
+  const students = state.students
+    .filter(s => s.className === className)
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+
+  let yes = 0, no = 0, none = 0;
+  students.forEach(s => {
+    const k = keyOf(s);
+    if (k in regMap) {
+      if (regMap[k].registered) yes++; else no++;
+    } else none++;
+  });
+
+  document.getElementById('classDetailStats').innerHTML = `
+    <div class="stat"><div class="stat-num" style="color:#38a169">${yes}</div><div class="stat-label">✅ Có đăng ký</div></div>
+    <div class="stat"><div class="stat-num" style="color:#e53e3e">${no}</div><div class="stat-label">❌ Không đăng ký</div></div>
+    <div class="stat"><div class="stat-num" style="color:#a0aec0">${none}</div><div class="stat-label">⏳ Chưa phản hồi</div></div>
+    <div class="stat"><div class="stat-num">${students.length}</div><div class="stat-label">Sĩ số</div></div>
+  `;
+
+  const tbody = document.querySelector('#classDetailTable tbody');
+  const tfoot = document.getElementById('classDetailFoot');
+
+  if (students.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Lớp này chưa có HS</td></tr>';
+    tfoot.innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = students.map((s, i) => {
+    const k = keyOf(s);
+    const reg = regMap[k];
+    let yesCell, noCell, timeCell;
+    if (reg) {
+      yesCell = reg.registered ? '<span class="badge done">✓</span>' : '';
+      noCell = !reg.registered ? '<span class="badge pending">✓</span>' : '';
+      timeCell = new Date(reg.timestamp).toLocaleString('vi-VN');
+    } else {
+      yesCell = '';
+      noCell = '';
+      timeCell = '—';
+    }
+    return `<tr>
+      <td>${i + 1}</td>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${yesCell}</td>
+      <td>${noCell}</td>
+      <td>${timeCell}</td>
+    </tr>`;
+  }).join('');
+
+  tfoot.innerHTML = `<tr style="background:#edf2f7; font-weight:700">
+    <td>TỔNG</td>
+    <td></td>
+    <td>${yes}</td>
+    <td>${no}</td>
+    <td>Chưa: ${none}</td>
+  </tr>`;
+}
+
+// ========== HELPERS ==========
+function buildRegMap() {
+  const map = {};
+  state.registrations.forEach(r => {
+    map[keyOf(r)] = r;
+  });
+  return map;
+}
+
+function keyOf(obj) {
+  return obj.name.toLowerCase() + '|' + obj.className;
+}
+
+function getPendingStudents(classFilter = null) {
+  const regMap = buildRegMap();
+  return state.students.filter(s => {
+    if (classFilter && s.className !== classFilter) return false;
+    return !(keyOf(s) in regMap);
+  });
+}
+
+// ========== XUẤT EXCEL (.xlsx) ==========
+function buildClassSheetData(className) {
+  const regMap = buildRegMap();
+  const students = state.students
+    .filter(s => s.className === className)
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+
+  const data = [['STT', 'Họ tên', 'Lớp', 'Có đăng ký', 'Không đăng ký']];
+
+  let totalYes = 0, totalNo = 0;
+
+  students.forEach((s, i) => {
+    const reg = regMap[keyOf(s)];
+    let yes = '', no = '';
+    if (reg) {
+      if (reg.registered) { yes = '✓'; totalYes++; }
+      else { no = '✓'; totalNo++; }
+    }
+    data.push([i + 1, s.name, s.className, yes, no]);
+  });
+
+  data.push(['TỔNG', '', '', totalYes, totalNo]);
+
+  return { data, totalYes, totalNo, totalNone: students.length - totalYes - totalNo };
+}
+
+function buildSummarySheetData() {
+  const classesWithStudents = [...new Set(state.students.map(s => s.className))].sort();
+  const regMap = buildRegMap();
+
+  const data = [['Lớp', 'Sĩ số', 'Có đăng ký', 'Không đăng ký', 'Chưa phản hồi']];
+
+  let sumTotal = 0, sumYes = 0, sumNo = 0, sumNone = 0;
+
+  classesWithStudents.forEach(cls => {
+    const students = state.students.filter(s => s.className === cls);
+    let yes = 0, no = 0, none = 0;
+    students.forEach(s => {
+      const k = keyOf(s);
+      if (k in regMap) {
+        if (regMap[k].registered) yes++; else no++;
+      } else none++;
+    });
+    data.push([cls, students.length, yes, no, none]);
+    sumTotal += students.length;
+    sumYes += yes;
+    sumNo += no;
+    sumNone += none;
+  });
+
+  data.push(['TỔNG', sumTotal, sumYes, sumNo, sumNone]);
+
+  return { data, sumTotal, sumYes, sumNo, sumNone };
+}
+
+function applySheetStyles(ws, numRows, numCols) {
+  // Set column widths
+  const colWidths = [
+    { wch: 6 },   // STT / Lớp
+    { wch: 28 },  // Họ tên / Sĩ số
+    { wch: 10 },  // Lớp / Có ĐK
+    { wch: 14 },  // Có ĐK / Không ĐK
+    { wch: 16 }   // Không ĐK / Chưa PH
+  ];
+  ws['!cols'] = colWidths;
+
+  // Merge cells? Not needed for simple table
+  // Row height for header
+  ws['!rows'] = ws['!rows'] || [];
+  ws['!rows'][0] = { hpt: 24 };
+
+  // Last row (TỔNG) taller
+  ws['!rows'][numRows - 1] = { hpt: 24 };
+}
+
+function exportClassToWorkbook(wb, className) {
+  const { data } = buildClassSheetData(className);
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  applySheetStyles(ws, data.length, 5);
+  // Sheet name max 31 chars
+  const sheetName = className.slice(0, 31);
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+}
+
+function downloadCurrentClassExcel() {
+  if (!state.currentTeacherClass) return toast('Chưa chọn lớp', 'error');
+  const cls = state.currentTeacherClass;
+
+  const wb = XLSX.utils.book_new();
+  exportClassToWorkbook(wb, cls);
+
+  const filename = `dang-ky-sach-${safeFilename(cls)}-${today()}.xlsx`;
+  XLSX.writeFile(wb, filename);
+  toast(`📊 Đã tải Excel lớp ${cls}`);
+}
+
+function downloadAllExcel() {
+  const classesWithStudents = [...new Set(state.students.map(s => s.className))].sort();
+  if (classesWithStudents.length === 0) return toast('Chưa có học sinh', 'error');
+
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Tổng hợp
+  const summary = buildSummarySheetData();
+  const wsSummary = XLSX.utils.aoa_to_sheet(summary.data);
+  applySheetStyles(wsSummary, summary.data.length, 5);
+  XLSX.utils.book_append_sheet(wb, wsSummary, 'Tổng hợp');
+
+  // Mỗi lớp 1 sheet
+  classesWithStudents.forEach(cls => {
+    exportClassToWorkbook(wb, cls);
+  });
+
+  const filename = `dang-ky-sach-tat-ca-${today()}.xlsx`;
+  XLSX.writeFile(wb, filename);
+  toast(`📊 Đã tải Excel ${classesWithStudents.length + 1} sheet`);
+}
+
+// ========== XUẤT CSV (giữ lại) ==========
+function buildClassCSV(className) {
+  const { data } = buildClassSheetData(className);
+  return data.map(row =>
+    row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+  ).join('\n');
+}
+
+function triggerDownload(content, filename, mime = 'text/csv;charset=utf-8') {
+  const blob = new Blob(['\uFEFF' + content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadAllCSV() {
+  const classesWithStudents = [...new Set(state.students.map(s => s.className))].sort();
+  if (classesWithStudents.length === 0) return toast('Chưa có học sinh', 'error');
+
+  classesWithStudents.forEach((cls, i) => {
+    setTimeout(() => {
+      const csv = buildClassCSV(cls);
+      triggerDownload(csv, `dang-ky-sach-${safeFilename(cls)}-${today()}.csv`);
+    }, i * 300);
+  });
+  toast(`⬇️ Đang tải ${classesWithStudents.length} file CSV`);
+}
+
+// ========== COPY ZALO ==========
+function copyPendingAll() {
+  const pending = getPendingStudents();
+  if (pending.length === 0) return toast('🎉 Tất cả học sinh đã phản hồi!');
+
+  const byClass = {};
+  pending.forEach(s => {
+    if (!byClass[s.className]) byClass[s.className] = [];
+    byClass[s.className].push(s.name);
+  });
+
+  let text = `📚 NHẮC NHỞ ĐĂNG KÝ SÁCH\n\n`;
+  text += `Các em chưa đăng ký mua sách (${pending.length} HS):\n\n`;
+
+  Object.keys(byClass).sort().forEach(cls => {
+    text += `🏫 Lớp ${cls} (${byClass[cls].length} HS):\n`;
+    byClass[cls].sort((a, b) => a.localeCompare(b, 'vi')).forEach((name, i) => {
+      text += `  ${i + 1}. ${name}\n`;
+    });
+    text += `\n`;
+  });
+
+  text += `👉 Vui lòng đăng ký trước hạn. Cảm ơn!`;
+  copyToClipboard(text, `Đã copy ${pending.length} HS chưa đăng ký`);
+}
+
+function copyPendingCurrentClass() {
+  if (!state.currentTeacherClass) return toast('Chưa chọn lớp', 'error');
+  const cls = state.currentTeacherClass;
+  const pending = getPendingStudents(cls);
+
+  if (pending.length === 0) return toast(`🎉 Lớp ${cls} đã phản hồi hết!`);
+
+  let text = `📚 NHẮC NHỞ ĐĂNG KÝ SÁCH - LỚP ${cls}\n\n`;
+  text += `Các em chưa đăng ký mua sách (${pending.length} HS):\n\n`;
+  pending.sort((a, b) => a.name.localeCompare(b.name, 'vi')).forEach((s, i) => {
+    text += `${i + 1}. ${s.name}\n`;
+  });
+  text += `\n👉 Vui lòng đăng ký trước hạn. Cảm ơn!`;
+
+  copyToClipboard(text, `Đã copy ${pending.length} HS lớp ${cls}`);
+}
+
+function copyToClipboard(text, successMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast('📋 ' + successMsg))
+      .catch(() => fallbackCopy(text, successMsg));
+  } else {
+    fallbackCopy(text, successMsg);
+  }
+}
+
+function fallbackCopy(text, successMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    toast('📋 ' + successMsg);
+  } catch {
+    toast('Không copy được', 'error');
+    prompt('Copy nội dung sau:', text);
+  }
+  document.body.removeChild(ta);
+}
+
+// ========== ADMIN ==========
+function checkAdminPass() {
+  const input = document.getElementById('adminPassInput').value;
+  const errorEl = document.getElementById('adminPassError');
+
+  if (input === state.adminPass) {
+    state.isAdminUnlocked = true;
+    document.getElementById('adminLock').classList.add('hidden');
+    document.getElementById('adminContent').classList.remove('hidden');
+    loadAdmin();
+  } else {
+    errorEl.textContent = '❌ Mật khẩu không đúng';
+    document.getElementById('adminPassInput').value = '';
+  }
+}
+
+function lockAdmin() {
+  state.isAdminUnlocked = false;
+  document.getElementById('adminLock').classList.remove('hidden');
+  document.getElementById('adminContent').classList.add('hidden');
+  document.getElementById('adminPassInput').value = '';
+  document.getElementById('adminPassError').textContent = '';
+}
+
+function loadAdmin() {
+  renderClassPills();
+  renderAdminSelects();
+  renderAdminStudentList();
+  document.getElementById('teacherPassSetting').value = state.teacherPass;
+  document.getElementById('adminPassSetting').value = state.adminPass;
+}
+
+function renderClassPills() {
+  const box = document.getElementById('classPills');
+  if (state.classes.length === 0) {
+    box.innerHTML = '<div style="color:#a0aec0; font-size:13px">Chưa có lớp nào</div>';
+    return;
+  }
+  box.innerHTML = state.classes.map(cls => {
+    const count = state.students.filter(s => s.className === cls).length;
+    return `<span class="class-pill">
+      ${escapeHtml(cls)} (${count} HS)
+      <button onclick="removeClass('${escapeAttr(cls)}')" title="Xóa lớp">×</button>
+    </span>`;
+  }).join('');
+}
+
+function renderAdminSelects() {
+  const opts = state.classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  const sel1 = document.getElementById('adminStudentClass');
+  const sel2 = document.getElementById('adminListClassSelect');
+  const prev1 = sel1.value;
+  const prev2 = sel2.value;
+  sel1.innerHTML = '<option value="">-- Chọn lớp --</option>' + opts;
+  sel2.innerHTML = '<option value="">-- Chọn lớp --</option>' + opts;
+  if (prev1) sel1.value = prev1;
+  if (prev2) sel2.value = prev2;
+}
+
+function addClass() {
+  const input = document.getElementById('newClassInput');
+  const name = input.value.trim();
+  if (!name) return toast('Nhập tên lớp', 'error');
+  if (state.classes.includes(name)) return toast('Lớp đã tồn tại', 'error');
+  state.classes.push(name);
+  state.classes.sort();
+  LS.set('classes', state.classes);
+  input.value = '';
+  renderForm();
+  loadAdmin();
+  toast(`✅ Đã thêm lớp ${name}`);
+}
+
+function removeClass(className) {
+  const count = state.students.filter(s => s.className === className).length;
+  if (count > 0) {
+    if (!confirm(`Lớp ${className} có ${count} HS. Xóa lớp sẽ xóa luôn ${count} HS này. Tiếp tục?`)) return;
+    state.students = state.students.filter(s => s.className !== className);
+    LS.set('students', state.students);
+  } else {
+    if (!confirm(`Xóa lớp ${className}?`)) return;
+  }
+  state.classes = state.classes.filter(c => c !== className);
+  LS.set('classes', state.classes);
+  renderForm();
+  loadAdmin();
+  toast(`🗑️ Đã xóa lớp ${className}`);
+}
+
+function addStudent() {
+  const className = document.getElementById('adminStudentClass').value;
+  const nameInput = document.getElementById('newStudentInput');
+  const name = nameInput.value.trim();
+  if (!className) return toast('Chọn lớp trước', 'error');
+  if (!name) return toast('Nhập tên HS', 'error');
+
+  const exists = state.students.some(s =>
+    s.name.toLowerCase() === name.toLowerCase() &&
+    s.className === className
+  );
+  if (exists) return toast('HS này đã có trong lớp', 'error');
+
+  state.students.push({ name, className });
+  LS.set('students', state.students);
+  nameInput.value = '';
+  loadAdmin();
+  toast(`✅ Đã thêm ${name} vào ${className}`);
+}
+
+function bulkAddStudents() {
+  const className = document.getElementById('adminStudentClass').value;
+  const textarea = document.getElementById('bulkStudentInput');
+  const lines = textarea.value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!className) return toast('Chọn lớp trước', 'error');
+  if (lines.length === 0) return toast('Chưa nhập tên nào', 'error');
+
+  let added = 0, skipped = 0;
+  lines.forEach(name => {
+    const exists = state.students.some(s =>
+      s.name.toLowerCase() === name.toLowerCase() &&
+      s.className === className
+    );
+    if (exists) {
+      skipped++;
+    } else {
+      state.students.push({ name, className });
+      added++;
+    }
+  });
+
+  LS.set('students', state.students);
+  textarea.value = '';
+  loadAdmin();
+  toast(`✅ Đã thêm ${added} HS${skipped ? `, bỏ qua ${skipped} trùng` : ''}`);
+}
+
+function renderAdminStudentList() {
+  const className = document.getElementById('adminListClassSelect').value;
+  const label = document.getElementById('adminListClassLabel');
+  const box = document.getElementById('adminStudentList');
+
+  if (!className) {
+    label.textContent = '--';
+    box.innerHTML = '<div class="empty">Chọn lớp để xem danh sách</div>';
+    return;
+  }
+  label.textContent = className;
+
+  const students = state.students
+    .filter(s => s.className === className)
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+
+  if (students.length === 0) {
+    box.innerHTML = '<div class="empty">Lớp này chưa có HS</div>';
+    return;
+  }
+
+  box.innerHTML = students.map((s, i) => `
+    <div class="student-item">
+      <div class="name">${i + 1}. ${escapeHtml(s.name)}</div>
+      <div class="actions">
+        <button onclick="removeStudent('${escapeAttr(s.name)}','${escapeAttr(className)}')">
+          🗑️ Xóa
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function removeStudent(name, className) {
+  if (!confirm(`Xóa HS "${name}" khỏi lớp ${className}?`)) return;
+  state.students = state.students.filter(s =>
+    !(s.name === name && s.className === className)
+  );
+  LS.set('students', state.students);
+  loadAdmin();
+  toast(`🗑️ Đã xóa ${name}`);
+}
+
+function saveTeacherPass() {
+  const val = document.getElementById('teacherPassSetting').value.trim();
+  if (val.length < 4) return toast('Mật khẩu phải từ 4 ký tự', 'error');
+  state.teacherPass = val;
+  LS.set('teacherPass', val);
+  toast('✅ Đã đổi mật khẩu giáo viên');
+}
+
+function saveAdminPass() {
+  const val = document.getElementById('adminPassSetting').value.trim();
+  if (val.length < 4) return toast('Mật khẩu phải từ 4 ký tự', 'error');
+  state.adminPass = val;
+  LS.set('adminPass', val);
+  toast('✅ Đã đổi mật khẩu quản trị');
+}
+
+function clearRegistrations() {
+  if (!confirm('Xóa TẤT CẢ đăng ký? Không thể hoàn tác!')) return;
+  state.registrations = [];
+  LS.set('registrations', []);
+  toast('🗑️ Đã xóa tất cả đăng ký');
+  if (state.isTeacherUnlocked) loadTeacher();
+}
+
+function resetAll() {
+  if (!confirm('Reset TOÀN BỘ về mặc định?')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+// ========== HELPERS ==========
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function safeFilename(str) {
+  return String(str).replace(/[^a-zA-Z0-9\-_]/g, '_');
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/'/g, "\\'");
+}
+
+function toast(msg, type='') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+// ========== INIT ==========
+renderForm();
+</script>
+</body>
+</html>
