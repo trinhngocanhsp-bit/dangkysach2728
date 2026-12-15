@@ -2,109 +2,137 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Đăng Ký Sách Năm Học 2027 - 2028</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f0f4f8; color: #1a202c; padding: 20px; min-height: 100vh; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f0f4f8; color: #1a202c; padding: 14px; min-height: 100vh; }
   .container { max-width: 1100px; margin: 0 auto; }
-  h1 { text-align: center; color: #2b6cb0; margin-bottom: 8px; font-size: 28px; }
-  .subtitle { text-align: center; color: #718096; margin-bottom: 8px; }
-  .sync-wrap { text-align: center; margin-bottom: 20px; }
-  .sync-status { font-size: 12px; padding: 6px 14px; border-radius: 20px; display: inline-block; font-weight: 600; }
-  .sync-status.online { background: #c6f6d5; color: #22543d; }
-  .sync-status.offline { background: #fed7d7; color: #742a2a; }
-  .sync-status.syncing { background: #fefcbf; color: #744210; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
-  .tab { padding: 10px 20px; border: none; border-radius: 8px; background: #e2e8f0; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.2s; }
-  .tab:hover { background: #cbd5e0; }
+  h1 { text-align: center; color: #2b6cb0; margin-bottom: 6px; font-size: 22px; }
+  .subtitle { text-align: center; color: #718096; margin-bottom: 16px; font-size: 13px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; justify-content: center; flex-wrap: wrap; }
+  .tab { padding: 10px 16px; border: none; border-radius: 8px; background: #e2e8f0; cursor: pointer; font-weight: 600; font-size: 14px; }
   .tab.active { background: #2b6cb0; color: white; }
-  .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
-  .form-group { margin-bottom: 20px; }
-  label { display: block; font-weight: 600; margin-bottom: 8px; color: #2d3748; font-size: 14px; }
-  input, select, textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 15px; font-family: inherit; }
+  .card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 18px; }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; color: #2d3748; font-size: 14px; }
+  input, select, textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 16px; font-family: inherit; background: #fff; }
   input:focus, select:focus, textarea:focus { outline: 2px solid #2b6cb0; border-color: transparent; }
   select:disabled, input:disabled { background: #edf2f7; cursor: not-allowed; color: #a0aec0; }
-  .radio-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .radio-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .radio-card { position: relative; cursor: pointer; }
   .radio-card input { position: absolute; opacity: 0; pointer-events: none; }
-  .radio-card .radio-content { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 12px; border: 2px solid #cbd5e0; border-radius: 10px; transition: all 0.2s; text-align: center; }
-  .radio-card .radio-icon { font-size: 32px; margin-bottom: 8px; }
+  .radio-card .radio-content { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 8px; border: 2px solid #cbd5e0; border-radius: 10px; transition: all 0.2s; text-align: center; }
+  .radio-card .radio-icon { font-size: 26px; margin-bottom: 6px; }
   .radio-card .radio-label { font-weight: 700; font-size: 15px; }
   .radio-card input:checked + .radio-content.yes { border-color: #38a169; background: #f0fff4; }
   .radio-card input:checked + .radio-content.no { border-color: #e53e3e; background: #fff5f5; }
-  button.primary { background: #2b6cb0; color: white; border: none; padding: 14px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px; transition: background 0.2s; }
-  button.primary:hover { background: #2c5282; }
-  button.primary:disabled { background: #a0aec0; cursor: not-allowed; }
-  button.danger { background: #e53e3e; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
-  button.danger:hover { background: #c53030; }
-  button.small { background: #edf2f7; color: #2d3748; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; margin-right: 8px; }
-  button.small:hover { background: #e2e8f0; }
-  button.copy-btn { background: #2b6cb0; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
-  button.copy-btn:hover { background: #2c5282; }
-  button.download-btn { background: #38a169; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
-  button.download-btn:hover { background: #2f855a; }
-  button.excel-btn { background: #217346; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
-  button.excel-btn:hover { background: #185c37; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+  button.primary { background: #2b6cb0; color: white; border: none; padding: 14px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 6px; }
+  button.danger { background: #e53e3e; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  button.small { background: #edf2f7; color: #2d3748; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  button.copy-btn { background: #2b6cb0; color: white; border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  button.excel-btn { background: #217346; color: white; border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  button.preview-btn { background: #6b46c1; color: white; border: none; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  button.lock-btn { background: #c05621; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  button.unlock-btn { background: #38a169; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
   th { background: #edf2f7; font-weight: 600; }
-  tr:hover { background: #f7fafc; }
-  .badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 700; }
   .badge.done { background: #c6f6d5; color: #22543d; }
   .badge.pending { background: #fed7d7; color: #742a2a; }
   .badge.none { background: #e2e8f0; color: #4a5568; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .stat { background: white; padding: 18px; border-radius: 10px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-  .stat-num { font-size: 30px; font-weight: 700; color: #2b6cb0; }
-  .stat-label { font-size: 13px; color: #718096; margin-top: 6px; }
-  .hidden { display: none; }
-  .empty { text-align: center; color: #a0aec0; padding: 40px 20px; }
-  .toast { position: fixed; top: 20px; right: 20px; padding: 14px 20px; background: #38a169; color: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+  @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat { background: white; padding: 12px 8px; border-radius: 10px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .stat-num { font-size: 24px; font-weight: 700; color: #2b6cb0; }
+  .stat-label { font-size: 12px; color: #718096; margin-top: 3px; }
+  .hidden { display: none !important; }
+  .empty { text-align: center; color: #a0aec0; padding: 28px 14px; }
+  .toast { position: fixed; top: 14px; right: 14px; left: 14px; max-width: 380px; margin: auto; padding: 12px 16px; background: #38a169; color: white; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.22); z-index: 4000; font-weight: 600; text-align: center; font-size: 14px; }
   .toast.error { background: #e53e3e; }
-  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
-  .toolbar h3 { margin: 0; }
-  .copy-zone { background: #f7fafc; border: 1px dashed #cbd5e0; border-radius: 10px; padding: 16px; margin-bottom: 20px; }
-  .copy-zone h4 { margin-bottom: 10px; color: #2d3748; font-size: 15px; }
-  .copy-zone .hint { font-size: 13px; color: #718096; margin-bottom: 12px; }
-  .copy-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
-  .lock-box { max-width: 400px; margin: 40px auto; text-align: center; }
-  .lock-box .lock-icon { font-size: 48px; margin-bottom: 16px; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .toolbar h3 { margin: 0; font-size: 17px; }
+  .action-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lock-box { max-width: 360px; margin: 26px auto; text-align: center; }
+  .lock-box .lock-icon { font-size: 40px; margin-bottom: 10px; }
   .lock-box input { text-align: center; font-size: 20px; letter-spacing: 4px; font-weight: 700; }
   .lock-box .error-msg { color: #e53e3e; font-size: 13px; margin-top: 8px; min-height: 18px; }
-  .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .class-card { background: #edf2f7; border: 2px solid #cbd5e0; border-radius: 10px; padding: 16px; cursor: pointer; text-align: center; transition: all 0.2s; }
-  .class-card:hover { background: #e2e8f0; border-color: #2b6cb0; transform: translateY(-2px); }
+  .class-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
+  @media (min-width: 640px) { .class-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+  .class-card { background: #edf2f7; border: 2px solid #cbd5e0; border-radius: 10px; padding: 10px 8px; cursor: pointer; text-align: center; transition: all 0.15s; }
   .class-card.active { background: #2b6cb0; color: white; border-color: #2b6cb0; }
-  .class-card .class-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-  .class-card .class-info { font-size: 12px; opacity: 0.8; }
-  .admin-section { background: #f7fafc; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-  .admin-section h4 { margin-bottom: 12px; color: #2d3748; font-size: 15px; }
+  .class-card .class-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+  .class-card .class-info { font-size: 11px; opacity: 0.88; }
+  .admin-section { background: #f7fafc; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .admin-section h4 { margin-bottom: 8px; color: #2d3748; font-size: 15px; }
   .inline-form { display: flex; gap: 8px; flex-wrap: wrap; }
-  .inline-form input { flex: 1; min-width: 150px; }
-  .inline-form button { margin-top: 0; width: auto; padding: 10px 20px; }
-  .student-list { max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: white; }
-  .student-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #edf2f7; }
+  .inline-form input, .inline-form select { flex: 1; min-width: 110px; }
+  .inline-form button { width: auto; margin-top: 0; padding: 10px 14px; }
+  .student-list { max-height: 340px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: white; }
+  .student-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid #edf2f7; }
   .student-item:last-child { border-bottom: none; }
-  .student-item:hover { background: #f7fafc; }
-  .student-item .name { font-weight: 500; }
-  .student-item button { background: #fed7d7; color: #742a2a; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
-  .student-item button:hover { background: #feb2b2; }
-  .class-pill { display: inline-flex; align-items: center; gap: 6px; background: #edf2f7; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; margin: 4px; }
-  .class-pill button { background: transparent; border: none; cursor: pointer; color: #e53e3e; font-weight: 700; font-size: 16px; padding: 0 2px; }
-  @media (max-width: 600px) { body { padding: 12px; } .card { padding: 16px; } .radio-group { grid-template-columns: 1fr; } h1 { font-size: 22px; } .class-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+  .student-item button { background: #fed7d7; color: #742a2a; border: none; padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .class-pill { display: inline-flex; align-items: center; gap: 4px; background: #edf2f7; padding: 5px 9px; border-radius: 18px; font-size: 12.5px; font-weight: 600; margin: 3px; }
+  .class-pill button { background: transparent; border: none; cursor: pointer; color: #e53e3e; font-weight: 700; font-size: 15px; padding: 0 2px; }
+  .prev-note { background: #fefcbf; border: 1px solid #ecc94b; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #744210; }
+  .lock-banner { background: #fed7d7; border: 2px solid #e53e3e; color: #742a2a; border-radius: 10px; padding: 14px; margin-bottom: 14px; font-weight: 600; text-align: center; font-size: 14px; }
+
+  /* Modal Preview & Progress */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 8px; }
+  .modal-box { background: white; border-radius: 12px; max-width: 980px; width: 100%; max-height: 93vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.25); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; }
+  .modal-header h3 { margin: 0; color: #2d3748; font-size: 15.5px; }
+  .modal-close { background: #edf2f7; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+  .modal-body { overflow: auto; padding: 10px; -webkit-overflow-scrolling: touch; }
+  .modal-footer { padding: 10px 14px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+  .excel-preview { border: 1px solid #cbd5e0; overflow-x: auto; background: white; min-width: 660px; }
+  .ep-header { padding: 10px 12px; border-bottom: 1px solid #cbd5e0; }
+  .ep-title { font-size: 16px; font-weight: 800; color: #1a365d; margin-bottom: 4px; }
+  .ep-sub { font-size: 11px; font-style: italic; color: #4a5568; }
+  .ep-spacer { height: 5px; border-bottom: 1px solid #cbd5e0; }
+  .ep-summary { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; border-bottom: 2px solid #1a365d; }
+  .ep-sum-col { text-align: center; border-right: 1px solid #1a365d; background: #e8f1fa; }
+  .ep-sum-col:last-child { border-right: none; }
+  .ep-sum-label { font-size: 10.5px; font-weight: 700; color: #1a365d; padding: 6px 3px; border-bottom: 1px solid #cbd5e0; }
+  .ep-sum-val { font-size: 17px; font-weight: 800; color: #1a365d; padding: 6px 3px; }
+  .excel-preview table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .excel-preview th, .excel-preview td { padding: 6px 7px; border: 1px solid #cbd5e0; }
+  .excel-preview thead th { background: #1a365d; color: white; text-align: center; font-weight: 700; }
+  .excel-preview td.center { text-align: center; }
+  .excel-preview td.yes-cell { background: #c6f6d5; color: #22543d; font-weight: 700; text-align: center; }
+  .excel-preview td.no-cell { background: #fed7d7; color: #742a2a; font-weight: 700; text-align: center; }
+  .excel-preview td.name-yes { font-weight: 700; }
+  .excel-preview td.note-yes { color: #276749; font-weight: 700; font-style: italic; }
+  .excel-preview td.note-no { color: #9b2c2c; font-weight: 700; font-style: italic; }
+  .excel-preview td.note-pending { color: #718096; font-style: italic; }
+
+  /* Progress overlay khi tạo file nhiều lớp trên mobile */
+  .progress-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 3500; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .progress-card { background: white; border-radius: 12px; padding: 20px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+  .progress-bar-bg { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 12px 0; }
+  .progress-bar-fill { height: 100%; background: #2b6cb0; width: 0%; transition: width 0.2s; }
+
+  @media (max-width: 600px) {
+    body { padding: 10px; }
+    h1 { font-size: 19px; }
+    .card { padding: 13px; }
+    .radio-group { grid-template-columns: 1fr 1fr; }
+    button.small, button.copy-btn, button.excel-btn, button.preview-btn, button.lock-btn, button.unlock-btn {
+      flex: 1 1 45%; text-align: center; padding: 10px 8px;
+    }
+    .modal-footer button { flex: 1 1 45%; }
+  }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>📚 Đăng Ký Sách Năm Học 2027 - 2028</h1>
-  <p class="subtitle">Chọn lớp → Chọn tên → Có/Không đăng ký</p>
-  <div class="sync-wrap">
-    <span id="syncStatus" class="sync-status syncing">🔄 Đang kết nối Firebase...</span>
-  </div>
+  <p class="subtitle">Chọn lớp → Chọn tên → Có / Không đăng ký</p>
 
   <div class="tabs">
     <button class="tab active" onclick="showTab('form', this)">📝 Đăng ký</button>
@@ -112,86 +140,97 @@
     <button class="tab" onclick="showTab('admin', this)">⚙️ Quản trị</button>
   </div>
 
+  <!-- TAB 1: FORM ĐĂNG KÝ -->
   <div id="tab-form" class="card">
-    <div class="form-group">
-      <label>1️⃣ Chọn lớp *</label>
-      <select id="className" onchange="onClassChange()"><option value="">-- Chọn lớp --</option></select>
-    </div>
-    <div class="form-group">
-      <label>2️⃣ Chọn tên học sinh *</label>
-      <select id="studentName" disabled onchange="onStudentChange()"><option value="">-- Chọn lớp trước --</option></select>
-    </div>
-    <div class="form-group" id="questionBox" style="display:none">
-      <label>3️⃣ Bạn có đăng ký mua sách không? *</label>
-      <div class="radio-group">
-        <label class="radio-card">
-          <input type="radio" name="register" value="yes">
-          <div class="radio-content yes"><div class="radio-icon">✅</div><div class="radio-label">CÓ đăng ký</div></div>
-        </label>
-        <label class="radio-card">
-          <input type="radio" name="register" value="no">
-          <div class="radio-content no"><div class="radio-icon">❌</div><div class="radio-label">KHÔNG đăng ký</div></div>
-        </label>
+    <div id="studentLockBanner" class="lock-banner hidden"></div>
+    <div id="studentFormArea">
+      <div class="form-group">
+        <label>1️⃣ Chọn lớp *</label>
+        <select id="className" onchange="onClassChange()"><option value="">-- Chọn lớp --</option></select>
       </div>
-    </div>
-    <button class="primary" id="submitBtn" onclick="submitOrder()" style="display:none">🚀 Gửi đăng ký</button>
-    <div id="alreadyDoneBox" style="display:none; background:#f0fff4; border:1px solid #9ae6b4; border-radius:10px; padding:16px; margin-top:16px; text-align:center; color:#22543d; font-weight:600">
-      ✅ Bạn đã đăng ký rồi!
-      <div style="font-size:13px; font-weight:normal; margin-top:6px; color:#2f855a" id="alreadyDoneText"></div>
+      <div class="form-group">
+        <label>2️⃣ Chọn tên học sinh *</label>
+        <select id="studentName" disabled onchange="onStudentChange()"><option value="">-- Chọn lớp trước --</option></select>
+      </div>
+      <div id="prevAnswerBox" class="prev-note" style="display:none"></div>
+      <div class="form-group" id="questionBox" style="display:none">
+        <label>3️⃣ Bạn có đăng ký mua sách không? *</label>
+        <div class="radio-group">
+          <label class="radio-card">
+            <input type="radio" name="register" value="yes">
+            <div class="radio-content yes"><div class="radio-icon">✅</div><div class="radio-label">CÓ đăng ký</div></div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="register" value="no">
+            <div class="radio-content no"><div class="radio-icon">❌</div><div class="radio-label">KHÔNG đăng ký</div></div>
+          </label>
+        </div>
+      </div>
+      <button class="primary" id="submitBtn" onclick="submitOrder()" style="display:none">🚀 Gửi đăng ký</button>
     </div>
   </div>
 
+  <!-- TAB 2: GIÁO VIÊN -->
   <div id="tab-teacher" class="card hidden">
     <div id="teacherLock" class="lock-box">
       <div class="lock-icon">🔒</div>
-      <h3 style="margin-bottom: 12px; color: #2d3748">Nhập mật khẩu giáo viên</h3>
+      <h3 style="margin-bottom: 10px; color: #2d3748">Nhập mật khẩu giáo viên</h3>
       <input type="password" id="teacherPassInput" placeholder="••••••" onkeypress="if(event.key==='Enter')checkTeacherPass()">
       <div class="error-msg" id="teacherPassError"></div>
-      <button class="primary" onclick="checkTeacherPass()" style="margin-top: 12px">🔓 Mở khóa</button>
+      <button class="primary" onclick="checkTeacherPass()" style="margin-top: 10px">🔓 Mở khóa</button>
     </div>
     <div id="teacherContent" class="hidden">
       <div class="toolbar">
         <h3>📊 Xem theo lớp</h3>
-        <button class="small" onclick="lockTeacher()">🔒 Khóa lại</button>
+        <div class="action-group">
+          <span id="teacherLockStatusBadge"></span>
+          <button class="small" onclick="lockTeacher()">🔒 Khóa lại</button>
+        </div>
       </div>
+
       <div class="stats" id="teacherOverallStats"></div>
-      <p style="font-size: 13px; color: #718096; margin-bottom: 12px">👇 Bấm vào lớp để xem chi tiết</p>
+      <p style="font-size: 13px; color: #718096; margin-bottom: 8px">👇 Bấm vào lớp để xem chi tiết</p>
       <div class="class-grid" id="classGrid"></div>
 
       <div id="classDetail" class="hidden">
-        <div class="toolbar" style="margin-top: 24px">
+        <div class="toolbar" style="margin-top: 16px">
           <h3 id="classDetailTitle">Chi tiết lớp</h3>
-          <div>
-            <button class="excel-btn" onclick="downloadCurrentClassExcel()">📊 Tải Excel lớp này</button>
-            <button class="copy-btn" onclick="copyPendingCurrentClass()" style="margin-left: 8px">📋 Copy HS chưa ĐK</button>
-          </div>
+        </div>
+        <div class="action-group" style="margin-bottom: 12px">
+          <button class="preview-btn" onclick="previewCurrentClassExcel()">👁️ Xem trước</button>
+          <button class="excel-btn" onclick="exportCurrentClassExcel()">📊 Xuất Excel lớp này</button>
+          <button class="copy-btn" onclick="copyPendingCurrentClass()">📋 Copy HS chưa ĐK</button>
         </div>
         <div class="stats" id="classDetailStats"></div>
         <div style="overflow-x:auto">
           <table id="classDetailTable">
-            <thead><tr><th>STT</th><th>Họ tên</th><th>Có đăng ký</th><th>Không đăng ký</th><th>Thời gian</th></tr></thead>
+            <thead>
+              <tr>
+                <th>STT</th><th>Họ và tên</th><th>Có ĐK</th><th>Không ĐK</th><th>Ghi chú</th><th>Thời gian</th>
+              </tr>
+            </thead>
             <tbody></tbody>
-            <tfoot id="classDetailFoot"></tfoot>
           </table>
         </div>
       </div>
 
-      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0">
-        <button class="excel-btn" onclick="downloadAllExcel()">📊 Tải Excel tất cả lớp</button>
-        <button class="download-btn" onclick="downloadAllCSV()" style="margin-left: 8px">⬇️ Tải CSV (mỗi lớp 1 file)</button>
-        <button class="copy-btn" onclick="copyPendingAll()" style="margin-left: 8px">📋 Copy tất cả HS chưa ĐK</button>
+      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0" class="action-group">
+        <button class="preview-btn" onclick="previewSummaryExcel()">👁️ Xem trước Tổng hợp</button>
+        <button class="excel-btn" onclick="exportAllExcel()">📊 Xuất Excel Tất cả lớp</button>
+        <button class="copy-btn" onclick="copyPendingAll()">📋 Copy tất cả HS chưa ĐK</button>
       </div>
     </div>
   </div>
 
+  <!-- TAB 3: QUẢN TRỊ -->
   <div id="tab-admin" class="card hidden">
     <div id="adminLock" class="lock-box">
       <div class="lock-icon">🔐</div>
-      <h3 style="margin-bottom: 12px; color: #2d3748">Nhập mật khẩu quản trị</h3>
-      <p style="font-size: 13px; color: #718096; margin-bottom: 12px">Chỉ quản trị mới thêm/xóa lớp và học sinh</p>
+      <h3 style="margin-bottom: 10px; color: #2d3748">Nhập mật khẩu quản trị</h3>
+      <p style="font-size: 13px; color: #718096; margin-bottom: 10px">Chỉ quản trị mới thêm/xóa lớp và học sinh</p>
       <input type="password" id="adminPassInput" placeholder="••••••" onkeypress="if(event.key==='Enter')checkAdminPass()">
       <div class="error-msg" id="adminPassError"></div>
-      <button class="primary" onclick="checkAdminPass()" style="margin-top: 12px">🔓 Mở khóa</button>
+      <button class="primary" onclick="checkAdminPass()" style="margin-top: 10px">🔓 Mở khóa</button>
     </div>
     <div id="adminContent" class="hidden">
       <div class="toolbar">
@@ -199,9 +238,18 @@
         <button class="small" onclick="lockAdmin()">🔒 Khóa lại</button>
       </div>
 
+      <div class="admin-section" style="border: 2px solid #ecc94b; background: #fffff0">
+        <h4>🔒 Chốt danh sách đăng ký</h4>
+        <div id="adminLockStatus" style="font-size: 14px; margin-bottom: 10px; font-weight: 600"></div>
+        <div class="action-group">
+          <button class="lock-btn" id="btnLockList" onclick="chotDanhSach()">🔒 Chốt danh sách</button>
+          <button class="unlock-btn hidden" id="btnUnlockList" onclick="moKhoaDanhSach()">🔓 Mở khóa đăng ký</button>
+        </div>
+      </div>
+
       <div class="admin-section">
         <h4>🏫 Quản lý lớp</h4>
-        <div class="inline-form" style="margin-bottom: 12px">
+        <div class="inline-form" style="margin-bottom: 10px">
           <input id="newClassInput" placeholder="Tên lớp mới (VD: 10A5)" onkeypress="if(event.key==='Enter')addClass()">
           <button class="primary" onclick="addClass()">➕ Thêm lớp</button>
         </div>
@@ -210,19 +258,19 @@
 
       <div class="admin-section">
         <h4>👨‍🎓 Quản lý học sinh</h4>
-        <div class="inline-form" style="margin-bottom: 12px">
-          <select id="adminStudentClass" style="max-width: 150px"><option value="">-- Chọn lớp --</option></select>
+        <div class="inline-form" style="margin-bottom: 10px">
+          <select id="adminStudentClass" style="max-width: 130px"><option value="">-- Chọn lớp --</option></select>
           <input id="newStudentInput" placeholder="Họ tên học sinh" onkeypress="if(event.key==='Enter')addStudent()">
           <button class="primary" onclick="addStudent()">➕ Thêm HS</button>
         </div>
-        <p style="font-size: 13px; color: #718096; margin-bottom: 8px">Hoặc dán nhiều HS cùng lúc (mỗi dòng 1 tên, lớp chọn ở trên):</p>
-        <div style="display: flex; gap: 8px; margin-bottom: 12px">
-          <textarea id="bulkStudentInput" placeholder="Nguyễn Văn A&#10;Trần Thị B&#10;Lê Văn C" style="height: 80px; font-family: monospace; font-size: 13px"></textarea>
-          <button class="primary" onclick="bulkAddStudents()" style="margin-top: 0; width: auto; padding: 10px 20px">➕ Thêm hàng loạt</button>
+        <p style="font-size: 13px; color: #718096; margin-bottom: 6px">Hoặc dán nhiều HS cùng lúc (mỗi dòng 1 tên):</p>
+        <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap">
+          <textarea id="bulkStudentInput" placeholder="Nguyễn Văn A&#10;Trần Thị B&#10;Lê Văn C" style="height: 74px; font-family: monospace; font-size: 13px; flex: 1; min-width: 180px"></textarea>
+          <button class="primary" onclick="bulkAddStudents()" style="width: auto; margin-top: 0; padding: 10px 14px">➕ Thêm hàng loạt</button>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+        <div class="toolbar" style="margin-bottom: 6px">
           <div style="font-size: 13px; color: #718096">Danh sách HS lớp <b id="adminListClassLabel">--</b>:</div>
-          <select id="adminListClassSelect" style="max-width: 150px; padding: 6px 10px" onchange="renderAdminStudentList()"><option value="">-- Chọn lớp --</option></select>
+          <select id="adminListClassSelect" style="max-width: 140px; padding: 6px 8px; font-size: 13px" onchange="renderAdminStudentList()"><option value="">-- Chọn lớp --</option></select>
         </div>
         <div class="student-list" id="adminStudentList"><div class="empty">Chọn lớp để xem danh sách</div></div>
       </div>
@@ -230,7 +278,7 @@
       <div class="admin-section">
         <h4>🔐 Đổi mật khẩu</h4>
         <label style="font-size: 13px; margin-bottom: 4px">Mật khẩu giáo viên:</label>
-        <div class="inline-form" style="margin-bottom: 12px">
+        <div class="inline-form" style="margin-bottom: 10px">
           <input id="teacherPassSetting" placeholder="Mặc định: 123456">
           <button class="primary" onclick="saveTeacherPass()">💾 Lưu</button>
         </div>
@@ -243,15 +291,42 @@
 
       <div class="admin-section" style="border: 1px solid #fed7d7; background: #fff5f5">
         <h4 style="color: #e53e3e">⚠️ Vùng nguy hiểm</h4>
-        <button class="danger" onclick="clearRegistrations()">🗑️ Xóa tất cả đăng ký</button>
-        <button class="danger" onclick="resetAll()" style="margin-left: 8px">💥 Reset toàn bộ</button>
+        <div class="action-group" style="margin-top: 8px">
+          <button class="danger" onclick="clearRegistrations()">🗑️ Xóa tất cả đăng ký</button>
+          <button class="danger" onclick="resetAll()">💥 Reset toàn bộ</button>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- MODAL XEM TRƯỚC EXCEL -->
+<div id="previewModal" class="modal-overlay hidden" onclick="if(event.target===this)closePreview()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="previewTitle">Xem trước Excel</h3>
+      <button class="modal-close" onclick="closePreview()">✕</button>
+    </div>
+    <div class="modal-body" id="previewBody"></div>
+    <div class="modal-footer">
+      <button class="small" onclick="closePreview()">Đóng</button>
+      <button class="excel-btn" id="previewExportBtn">📤 Xuất / Chia sẻ Excel</button>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY TIẾN ĐỘ XUẤT FILE -->
+<div id="progressOverlay" class="progress-overlay hidden">
+  <div class="progress-card">
+    <div style="font-size: 28px; margin-bottom: 8px">⏳</div>
+    <div id="progressText" style="font-weight: 700; color: #2d3748; font-size: 15px">Đang chuẩn bị xuất Excel...</div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div style="font-size: 12px; color: #718096">Vui lòng không đóng trang</div>
+  </div>
+</div>
+
 <script>
-// ========== CẤU HÌNH FIREBASE ==========
+// ================= CẤU HÌNH FIREBASE =================
 const firebaseConfig = {
   apiKey: "AIzaSyC2rD7kN3jKuhasLsYx50L0NQJ-t1PQ1gw",
   authDomain: "quanlydangkysach.firebaseapp.com",
@@ -261,116 +336,159 @@ const firebaseConfig = {
   messagingSenderId: "293255858397",
   appId: "1:293255858397:web:a7fbf8958fb9ee0bb23334"
 };
-
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-// ========== DỮ LIỆU KHÔI PHỤC TỰ ĐỘNG ==========
-const RESTORE_CLASSES = ["10A1","10A10","10A14","10A2","10A3","10A4","10A5","10A6","10A7","10A9","11A1","11A10","11A2","11A3","11A4","11A5","11A7","11A8","12A1","12A2","12A3","12A4"];
-
-const RESTORE_STUDENTS = [
-  {"name":"Dương Hồng Anh","className":"11A7"},{"name":"Đỗ Diệu Anh","className":"11A7"},{"name":"Nguyễn Thị Lan Anh","className":"11A7"},{"name":"Vũ Phương Anh","className":"11A7"},{"name":"Nguyễn Văn Bách","className":"11A7"},{"name":"Dương Gia Bảo","className":"11A7"},{"name":"Lê Bình","className":"11A7"},{"name":"Nguyễn Thế Dũng","className":"11A7"},{"name":"An Minh Duy","className":"11A7"},{"name":"Đoàn Công Dương","className":"11A7"},{"name":"Trần Đăng Dương","className":"11A7"},{"name":"Nguyễn Phúc Đại","className":"11A7"},{"name":"Thân Hải Đăng","className":"11A7"},{"name":"Đoàn Bá Đô","className":"11A7"},{"name":"Nguyễn Quang Đức","className":"11A7"},{"name":"Hoàng Thanh Hải","className":"11A7"},{"name":"Trần Thị Mai Hạnh","className":"11A7"},{"name":"Đỗ Trọng Minh Hiếu","className":"11A7"},{"name":"Nguyễn Tú Huy","className":"11A7"},{"name":"Chúc Phạm Tùng Lâm","className":"11A7"},{"name":"Nguyễn Tiến Lâm","className":"11A7"},{"name":"Giáp Thùy Linh","className":"11A7"},{"name":"Lê Thị Linh","className":"11A7"},{"name":"Nguyễn Thị Phương Linh","className":"11A7"},{"name":"Nguyễn Thị Thảo Linh","className":"11A7"},{"name":"Đoàn Đỗ Đức Long","className":"11A7"},{"name":"Đào Duy Mạnh","className":"11A7"},{"name":"Phạm Hoài Nam","className":"11A7"},{"name":"Phạm Tiến Nam","className":"11A7"},{"name":"Dương Thị Yến Nhi","className":"11A7"},{"name":"Nguyễn Thị Nhung","className":"11A7"},{"name":"Dương Văn Phong","className":"11A7"},{"name":"Nguyễn Hữu Phong","className":"11A7"},{"name":"Nguyễn Khánh Phương","className":"11A7"},{"name":"Nguyễn Như Quỳnh","className":"11A7"},{"name":"Nguyễn Tiến Thành","className":"11A7"},{"name":"Giáp Phương Thúy","className":"11A7"},{"name":"Hoàng Anh Tú","className":"11A7"},{"name":"Nguyễn Anh Tú","className":"11A7"},{"name":"Nguyễn Đình Tường","className":"11A7"},{"name":"Nguyễn Thị Thảo Vi","className":"11A7"},{"name":"Nguyễn Mạnh Việt","className":"11A7"},{"name":"Nguyễn Quốc Việt","className":"11A7"},{"name":"Mai Quang Vinh","className":"11A7"},{"name":"Nguyễn Quang Vinh","className":"11A7"},
-  {"name":"Hà Ánh Minh Anh","className":"10A3"},{"name":"Nguyễn Hoàng Anh","className":"10A3"},{"name":"Dương Thị Ngọc Ánh","className":"10A3"},{"name":"Dương Hoài Ân","className":"10A3"},{"name":"Nguyễn Huy Bảo","className":"10A3"},{"name":"Nguyễn Trịnh Gia Bảo","className":"10A3"},{"name":"Dương Việt Cường","className":"10A3"},{"name":"Giáp Văn Duy","className":"10A3"},{"name":"Dương Quang Đồng","className":"10A3"},{"name":"Nguyễn Trường Giang","className":"10A3"},{"name":"Vũ Ngọc Hân","className":"10A3"},{"name":"Nguyễn Phú Hiển","className":"10A3"},{"name":"Nguyễn Minh Hiếu","className":"10A3"},{"name":"Trần Đức Hoàng","className":"10A3"},{"name":"Vũ Thế Mạnh Hùng","className":"10A3"},{"name":"Dương Gia Huy","className":"10A3"},{"name":"Đỗ Đức Huy","className":"10A3"},{"name":"Lưu Minh Hương","className":"10A3"},{"name":"Nguyễn Minh Hướng","className":"10A3"},{"name":"Lê Quốc Khánh","className":"10A3"},{"name":"Nguyễn Duy Khánh","className":"10A3"},{"name":"Nguyễn Ngọc Khánh","className":"10A3"},{"name":"Trịnh Quốc Khánh","className":"10A3"},{"name":"Đỗ Thị Phương Linh","className":"10A3"},{"name":"Nguyễn Phương Linh","className":"10A3"},{"name":"Nguyễn Thảo Linh","className":"10A3"},{"name":"Giáp Hoàng Long","className":"10A3"},{"name":"Nguyễn Thành Long","className":"10A3"},{"name":"Nguyễn Tiến Lộc","className":"10A3"},{"name":"Hoàng Thị Ánh Lưu","className":"10A3"},{"name":"Hoàng Khánh Ly","className":"10A3"},{"name":"Nguyễn Duy Mạnh","className":"10A3"},{"name":"Nguyễn Văn Mừng","className":"10A3"},{"name":"Trần Thị Quỳnh Nga","className":"10A3"},{"name":"Dương Hồng Ngọc","className":"10A3"},{"name":"Nguyễn Vũ Quân","className":"10A3"},{"name":"Nguyễn Đức Quyền","className":"10A3"},{"name":"Bùi Như Quỳnh","className":"10A3"},{"name":"Nguyễn Đình Thi","className":"10A3"},{"name":"Nguyễn Đức Thịnh","className":"10A3"},{"name":"Nguyễn Anh Thư","className":"10A3"},{"name":"Nguyễn Văn Tới","className":"10A3"},{"name":"Nguyễn Xuân Trưởng","className":"10A3"},{"name":"Nguyễn Công Xứng","className":"10A3"},{"name":"Hoàng Thị Hải Yến","className":"10A3"},
-  {"name":"Nguyễn Tuấn Anh","className":"10A7"},{"name":"Nguyễn Thị Minh Ánh","className":"10A7"},{"name":"Nguyễn Thị Ngọc Ánh","className":"10A7"},{"name":"Nguyễn Trần Ngọc Bích","className":"10A7"},{"name":"Dương Văn Diệm","className":"10A7"},{"name":"Phạm Đăng Nhất Duy","className":"10A7"},{"name":"Giáp Mạnh Dương","className":"10A7"},{"name":"Hoàng Trọng Tuấn Dương","className":"10A7"},{"name":"Nguyễn Đình Dương","className":"10A7"},{"name":"Nguyễn Hải Dương","className":"10A7"},{"name":"Lê Xuân Giang","className":"10A7"},{"name":"Nguyễn Trung Hải","className":"10A7"},{"name":"Nguyễn Tiến Hiếu","className":"10A7"},{"name":"Nguyễn Minh Hoàng","className":"10A7"},{"name":"Giáp Mạnh Hùng","className":"10A7"},{"name":"Tạ Minh Hùng","className":"10A7"},{"name":"Hoàng Xuân Hưng","className":"10A7"},{"name":"Đàm Xuân Khang","className":"10A7"},{"name":"Lê Nam Khánh","className":"10A7"},{"name":"Nguyễn Hồng Khánh","className":"10A7"},{"name":"Đỗ Thị Kiều","className":"10A7"},{"name":"Đỗ Hải Linh","className":"10A7"},{"name":"Đỗ Vũ Diệu Linh","className":"10A7"},{"name":"Nguyễn Ngọc Minh","className":"10A7"},{"name":"Nguyễn Thế Minh","className":"10A7"},{"name":"Vương Tùng Nguyên","className":"10A7"},{"name":"Dương Thị Nguyệt","className":"10A7"},{"name":"Nguyễn Thị Minh Nguyệt","className":"10A7"},{"name":"Thân Thị Nhàn","className":"10A7"},{"name":"Nguyễn Thị Yến Nhi","className":"10A7"},{"name":"Nguyễn Việt Quang","className":"10A7"},{"name":"Phạm Thanh Quang","className":"10A7"},{"name":"Nguyễn Như Quỳnh","className":"10A7"},{"name":"Dương Ngô Thành","className":"10A7"},{"name":"Dương Quốc Thịnh","className":"10A7"},{"name":"Nguyễn Văn Đức Thọ","className":"10A7"},{"name":"Nguyễn Văn Thuấn","className":"10A7"},{"name":"Đào Văn Thuận","className":"10A7"},{"name":"Nguyễn Thị Thu Trang","className":"10A7"},{"name":"Nguyễn Thị Thanh Trúc","className":"10A7"},{"name":"Trần Đình Trung","className":"10A7"},{"name":"Đỗ Ngọc Tuân","className":"10A7"},{"name":"Nguyễn Thị Hải Yến","className":"10A7"},{"name":"Phùng Thị Hải Yến","className":"10A7"},
-  {"name":"Dương Nhật Anh","className":"10A2"},{"name":"Nguyễn Minh Anh","className":"10A2"},{"name":"Nguyễn Việt Anh","className":"10A2"},{"name":"Trần Đức Anh","className":"10A2"},{"name":"Vũ Thị Ngọc Ánh","className":"10A2"},{"name":"Dương Quốc Bảo","className":"10A2"},{"name":"Đặng Thị Ngọc Bích","className":"10A2"},{"name":"Nguyễn Minh Chiến","className":"10A2"},{"name":"Phan Hoàng Diệu","className":"10A2"},{"name":"Nguyễn Tú Duyên","className":"10A2"},{"name":"Hoàng Ánh Dương","className":"10A2"},{"name":"Dương Hoàng Hải Đăng","className":"10A2"},{"name":"Nguyễn Hoàng Hải","className":"10A2"},{"name":"Hoàng Anh Hào","className":"10A2"},{"name":"Trần Đức Hào","className":"10A2"},{"name":"Phạm Minh Hằng","className":"10A2"},{"name":"Dương Minh Hiếu","className":"10A2"},{"name":"Thân Đức Huy","className":"10A2"},{"name":"Thân Thị Khánh Huyền","className":"10A2"},{"name":"Dương Minh Khôi","className":"10A2"},{"name":"Dương Thị Bích Loan","className":"10A2"},{"name":"Nguyễn Thị Khánh Ly","className":"10A2"},{"name":"Tạ Thị Hương Ly","className":"10A2"},{"name":"Bùi Hiền Minh","className":"10A2"},{"name":"Nguyễn Thị Hiền Ngân","className":"10A2"},{"name":"Dương Minh Ngọc","className":"10A2"},{"name":"Giáp Thị Bảo Ngọc","className":"10A2"},{"name":"Nguyễn Đại Phong","className":"10A2"},{"name":"Đào Viết Phúc","className":"10A2"},{"name":"Hoàng Phúc","className":"10A2"},{"name":"Nguyễn Văn Quý","className":"10A2"},{"name":"Hoàng Phương Quyền","className":"10A2"},{"name":"Hoàng Thế Quyền","className":"10A2"},{"name":"Nguyễn Kha Sơn","className":"10A2"},{"name":"Vũ Thế Tâm","className":"10A2"},{"name":"Nguyễn Minh Tân","className":"10A2"},{"name":"Nguyễn Ánh Thiện","className":"10A2"},{"name":"Nguyễn Thị Hoài Thơm","className":"10A2"},{"name":"Nguyễn Hữu Thuận","className":"10A2"},{"name":"Nguyễn Anh Thư","className":"10A2"},{"name":"Hoàng Xuân Tình","className":"10A2"},{"name":"Giáp Thị Kiều Trang","className":"10A2"},{"name":"Nguyễn Minh Trí","className":"10A2"},{"name":"Chu Quốc Việt","className":"10A2"},{"name":"Hoàng Quốc Việt","className":"10A2"},
-  {"name":"Dương Việt Anh","className":"10A5"},{"name":"Nguyễn Hà Anh","className":"10A5"},{"name":"Phạm Ngọc Ánh","className":"10A5"},{"name":"Nguyễn Thị Linh Chi","className":"10A5"},{"name":"Hà Minh Chí","className":"10A5"},{"name":"Đỗ Thị Thanh Chúc","className":"10A5"},{"name":"Nguyễn Ngọc Diệp","className":"10A5"},{"name":"Nguyễn Phương Duyên","className":"10A5"},{"name":"Giáp Thị Thùy Dương","className":"10A5"},{"name":"Nguyễn Thùy Dương","className":"10A5"},{"name":"Nguyễn Xuân Dưỡng","className":"10A5"},{"name":"Mai Phúc Đạt","className":"10A5"},{"name":"Nguyễn Toàn Đức","className":"10A5"},{"name":"Nguyễn Hữu Hậu","className":"10A5"},{"name":"Đặng Huy Hoàng","className":"10A5"},{"name":"Giáp Mạnh Hùng","className":"10A5"},{"name":"Dương Văn Huy","className":"10A5"},{"name":"Đặng Văn Hưng","className":"10A5"},{"name":"Hoàng Thu Hương","className":"10A5"},{"name":"Nguyễn Duy Khánh","className":"10A5"},{"name":"Triệu Tuấn Kiệt","className":"10A5"},{"name":"Dương Quốc Lập","className":"10A5"},{"name":"Hoàng Phương Liên","className":"10A5"},{"name":"Lưu Thu Liên","className":"10A5"},{"name":"Ngô Thị Ngọc Linh","className":"10A5"},{"name":"Bùi Nhật Minh","className":"10A5"},{"name":"Hoàng Công Minh","className":"10A5"},{"name":"Giáp Hải Ngân","className":"10A5"},{"name":"Nguyễn Huy Nghĩa","className":"10A5"},{"name":"Dương Văn Nguyên","className":"10A5"},{"name":"Nguyễn Thị Minh Nguyệt","className":"10A5"},{"name":"Đoàn Long Nhật","className":"10A5"},{"name":"Dương Thị Khánh Như","className":"10A5"},{"name":"Lương Thị Kim Oanh","className":"10A5"},{"name":"Nguyễn Nam Phong","className":"10A5"},{"name":"Dương Thị Hiền Phương","className":"10A5"},{"name":"Bùi Thế Sơn","className":"10A5"},{"name":"Dương Thế Sơn","className":"10A5"},{"name":"Tống Minh Tâm","className":"10A5"},{"name":"Nguyễn Chí Thanh","className":"10A5"},{"name":"Nguyễn Tiến Thảo","className":"10A5"},{"name":"Tạ Minh Thiệu","className":"10A5"},{"name":"Dương Thanh Trà","className":"10A5"},{"name":"Nguyễn Thị Đào Trang","className":"10A5"},{"name":"Chu Thúy Uyên","className":"10A5"},{"name":"Đoàn Tường Vy","className":"10A5"},
-  {"name":"Trần Thị Xuân An","className":"10A6"},{"name":"Nguyễn Hữu Anh","className":"10A6"},{"name":"Nguyễn Ngọc Bảo Anh","className":"10A6"},{"name":"Nguyễn Thị Ngọc Anh","className":"10A6"},{"name":"Nguyễn Thị Phương Anh","className":"10A6"},{"name":"Nguyễn Thị Thu Anh","className":"10A6"},{"name":"Phạm Phương Anh","className":"10A6"},{"name":"Thân Thị Minh Anh","className":"10A6"},{"name":"Hoàng Thị Ngọc Ánh","className":"10A6"},{"name":"Nguyễn Thị Hồng Ánh","className":"10A6"},{"name":"Dương Gia Bảo","className":"10A6"},{"name":"Hoàng Gia Bảo","className":"10A6"},{"name":"Nguyễn Thành Công","className":"10A6"},{"name":"Trần Thành Công","className":"10A6"},{"name":"Ngụy Thị Kim Chi","className":"10A6"},{"name":"Nguyễn Việt Chung","className":"10A6"},{"name":"Dương Mạnh Duy","className":"10A6"},{"name":"Vũ Việt Đoàn","className":"10A6"},{"name":"Trần Minh Đức","className":"10A6"},{"name":"Nguyễn Thị Ngọc Hân","className":"10A6"},{"name":"Hà Thị Thu Hiền","className":"10A6"},{"name":"Lương Quang Khải","className":"10A6"},{"name":"Nguyễn Minh Khang","className":"10A6"},{"name":"Dương Ngô Khanh","className":"10A6"},{"name":"Nguyễn Đức Lâm","className":"10A6"},{"name":"Dương Thùy Linh","className":"10A6"},{"name":"Lê Phương Linh","className":"10A6"},{"name":"Nguyễn Phương Linh","className":"10A6"},{"name":"Nông Hoàng Vân Linh","className":"10A6"},{"name":"Dương Quang Long","className":"10A6"},{"name":"Nguyễn Hữu Long","className":"10A6"},{"name":"Nguyễn Thanh Mai","className":"10A6"},{"name":"Lê Quang Minh","className":"10A6"},{"name":"Nguyễn Gia Phúc","className":"10A6"},{"name":"Ngô Thị Quyên","className":"10A6"},{"name":"Nguyễn Thị Như Quỳnh","className":"10A6"},{"name":"Dương Bảo Tín","className":"10A6"},{"name":"Đoàn Công Tuấn","className":"10A6"},{"name":"Nguyễn Hồng Thái","className":"10A6"},{"name":"Nguyễn Đức Thắng","className":"10A6"},{"name":"Vũ Tiến Thắng","className":"10A6"},{"name":"Nguyễn Thu Thủy","className":"10A6"},{"name":"Nguyễn Thị Hà Trang","className":"10A6"},{"name":"Giáp Văn Triết","className":"10A6"},{"name":"Lê Hồng Uyên","className":"10A6"},{"name":"Phạm Xuân Tuấn Vũ","className":"10A6"},
-  {"name":"Dương Ngô Ngọc An","className":"10A14"},{"name":"Dương Thị Hà Anh","className":"10A14"},{"name":"Dương Thị Ngọc Anh","className":"10A14"},{"name":"Lê Thị Minh Anh","className":"10A14"},{"name":"Lương Hà Phương Anh","className":"10A14"},{"name":"Nguyễn Đức Anh","className":"10A14"},{"name":"Phạm Thị Lan Anh","className":"10A14"},{"name":"Lưu Thị Ngọc Ánh","className":"10A14"},{"name":"Nguyễn Thị Bình","className":"10A14"},{"name":"Nguyễn Thu Duyên","className":"10A14"},{"name":"Bùi Thế Dương","className":"10A14"},{"name":"Hà Vĩnh Dương","className":"10A14"},{"name":"Dương Vũ Đại","className":"10A14"},{"name":"Hoàng Tiến Đạt","className":"10A14"},{"name":"Hoàng Quốc Đạt","className":"10A14"},{"name":"Hoàng Công Giang","className":"10A14"},{"name":"Tạ Văn Hải","className":"10A14"},{"name":"Nguyễn Thúy Hiền","className":"10A14"},{"name":"Giáp Mạnh Hùng","className":"10A14"},{"name":"Lưu Thị Huyên","className":"10A14"},{"name":"Dương Thị Lê Hương","className":"10A14"},{"name":"Đỗ Trung Kiên","className":"10A14"},{"name":"Nguyễn Hoài Linh","className":"10A14"},{"name":"Đỗ Văn Long","className":"10A14"},{"name":"Nguyễn Ngọc Lợi","className":"10A14"},{"name":"Trần Hoàng Minh","className":"10A14"},{"name":"Đỗ Thị Diễm My","className":"10A14"},{"name":"Đỗ Nguyễn Bảo Nam","className":"10A14"},{"name":"Tạ Thị Quỳnh Nga","className":"10A14"},{"name":"Giáp Hoàng Yến Nhi","className":"10A14"},{"name":"Hoàng Tuấn Phúc","className":"10A14"},{"name":"Bùi Thị Phương","className":"10A14"},{"name":"Hoàng Thị Như Quỳnh","className":"10A14"},{"name":"Giáp Minh Tâm","className":"10A14"},{"name":"Trần Quốc Thái","className":"10A14"},{"name":"Phạm Phương Thảo","className":"10A14"},{"name":"Dương Ngô Thắng","className":"10A14"},{"name":"Nguyễn Minh Thắng","className":"10A14"},{"name":"Nguyễn Thị Thúy","className":"10A14"},{"name":"Nguyễn Kiều Trang","className":"10A14"},{"name":"Giáp Thị Hà Trang","className":"10A14"},{"name":"Lê Hà Trang","className":"10A14"},{"name":"Giáp Thị Bảo Trâm","className":"10A14"},{"name":"Hoàng Thị Tường Vi","className":"10A14"},{"name":"Lê Thị Hải Yến","className":"10A14"},
-  {"name":"Giáp Thị Ngọc Anh","className":"10A9"},{"name":"Hoàng Thị Quỳnh Anh","className":"10A9"},{"name":"Vũ Thị Quỳnh Anh","className":"10A9"},{"name":"Nguyễn Thị Ngọc Bích","className":"10A9"},{"name":"Vũ Thị Thùy Chi","className":"10A9"},{"name":"Nguyễn Thị Tuyết Chinh","className":"10A9"},{"name":"Nguyễn Thị Hương Giang","className":"10A9"},{"name":"Lưu Thị Hương Giang","className":"10A9"},{"name":"Nguyễn Thu Hiền","className":"10A9"},{"name":"Nguyễn Hữu Hiếu","className":"10A9"},{"name":"Nguyễn Thị Hòa","className":"10A9"},{"name":"Tạ Thu Hoài","className":"10A9"},{"name":"Trần Thanh Huyền","className":"10A9"},{"name":"Triệu Minh Huyền","className":"10A9"},{"name":"Vũ Thị Hường","className":"10A9"},{"name":"Nguyễn Minh Khang","className":"10A9"},{"name":"Vũ Hồng Khánh","className":"10A9"},{"name":"Nguyễn Bách Lâm","className":"10A9"},{"name":"Hoàng Thị Hồng Liên","className":"10A9"},{"name":"Mai Thị Ngọc Linh","className":"10A9"},{"name":"Nguyễn Thị Thùy Linh","className":"10A9"},{"name":"Thân Cẩm Linh","className":"10A9"},{"name":"Dương Ngọc Hà My","className":"10A9"},{"name":"Dương Thị Hồng Ngọc","className":"10A9"},{"name":"Nguyễn Thị Như Nguyệt","className":"10A9"},{"name":"Bùi Minh Nguyệt","className":"10A9"},{"name":"Nguyễn Thị Yến Nhi","className":"10A9"},{"name":"Nguyễn Thùy Như","className":"10A9"},{"name":"Hà Văn Phúc","className":"10A9"},{"name":"Bùi Thị Bích Phương","className":"10A9"},{"name":"Lại Thị Lệ Quyên","className":"10A9"},{"name":"Trần Thị Tâm","className":"10A9"},{"name":"Ninh Hoàng Tuấn","className":"10A9"},{"name":"Giáp Thị Thanh Tuyền","className":"10A9"},{"name":"Dương Ngọc Thành","className":"10A9"},{"name":"Hoàng Phương Thảo","className":"10A9"},{"name":"Nguyễn Thanh Thảo","className":"10A9"},{"name":"Dương Thị Thủy","className":"10A9"},{"name":"Ngô Thị Huyền Trang","className":"10A9"},{"name":"Nguyễn Thị Bảo Trang","className":"10A9"},{"name":"Nguyễn Mai Phương Uyên","className":"10A9"},{"name":"Dương Thị Thảo Vy","className":"10A9"},{"name":"Nguyễn Thị Thanh Xuân","className":"10A9"},{"name":"Nguyễn Thuý Kiều An","className":"10A9"},
-  {"name":"Hoàng Thái An","className":"11A2"},{"name":"Nguyễn Hà Anh","className":"11A2"},{"name":"Dương Ngô Hải Anh","className":"11A2"},{"name":"Nguyễn Thị Mai Anh","className":"11A2"},{"name":"Hoàng Thiên Ân","className":"11A2"},{"name":"Dương Ngọc Cường","className":"11A2"},{"name":"Nguyễn Thị Quyền Chi","className":"11A2"},{"name":"Trịnh Thế Diệp","className":"11A2"},{"name":"Nguyễn Sỹ Dũng","className":"11A2"},{"name":"Thân Đức Dũng","className":"11A2"},{"name":"Lưu Đan Dương","className":"11A2"},{"name":"Nguyễn Tiến Đạt","className":"11A2"},{"name":"Hoàng Trung Hải","className":"11A2"},{"name":"Trần Phi Hải","className":"11A2"},{"name":"Bùi Ngọc Hân","className":"11A2"},{"name":"Nguyễn Thị Thu Hiền","className":"11A2"},{"name":"Nguyễn Trung Hiếu","className":"11A2"},{"name":"Đặng Tất Huy","className":"11A2"},{"name":"Bùi Thị Thanh Huyền","className":"11A2"},{"name":"Ninh Thị Thu Hương","className":"11A2"},{"name":"Nguyễn Đăng Khôi","className":"11A2"},{"name":"Lương Thị Ngọc Lan","className":"11A2"},{"name":"Hoàng Bảo Lâm","className":"11A2"},{"name":"Nguyễn Văn Hải Long","className":"11A2"},{"name":"Nguyễn Thế Lực","className":"11A2"},{"name":"Nguyễn Hữu Hoàng Mạnh","className":"11A2"},{"name":"Nguyễn Thị Hồng Minh","className":"11A2"},{"name":"Nguyễn Ngọc Minh","className":"11A2"},{"name":"Đoàn Nguyễn Bá Minh","className":"11A2"},{"name":"Dương Nguyễn Trà My","className":"11A2"},{"name":"Lê Thị Khả Mỹ","className":"11A2"},{"name":"Trịnh Xuân Nam","className":"11A2"},{"name":"Chu Thị Quỳnh Nga","className":"11A2"},{"name":"Dương Thị Khánh Ngọc","className":"11A2"},{"name":"Nguyễn Đức Nguyên","className":"11A2"},{"name":"Vũ Minh Nhật","className":"11A2"},{"name":"Hoàng Mạnh Tiền","className":"11A2"},{"name":"Mai Thị Thành Tiền","className":"11A2"},{"name":"Ngô Quang Tuấn","className":"11A2"},{"name":"Đoàn Phương Thảo","className":"11A2"},{"name":"Nguyễn Thị Hồng Thắm","className":"11A2"},{"name":"Hoàng Văn Triển","className":"11A2"},{"name":"Vũ Đức Việt","className":"11A2"},{"name":"Diêm Đăng Bắc Việt","className":"11A2"},{"name":"Phùng Hoàng Bảo Yến","className":"11A2"},{"name":"Nguyễn Đức Hậu","className":"11A2"},{"name":"Giáp Thế Anh","className":"11A2"},{"name":"Nguyễn Phương Anh","className":"11A2"},{"name":"Siu Nguyễn Quốc Anh","className":"11A2"},{"name":"Nguyễn Thị Quỳnh Chi","className":"11A2"},{"name":"Dương Mai Chinh","className":"11A2"},{"name":"Nguyễn Thị Hồng Diễm","className":"11A2"},{"name":"Vũ Đình Đăng","className":"11A2"},{"name":"Dương Thị Thu Hà","className":"11A2"},{"name":"Nguyễn Văn Hải","className":"11A2"},{"name":"Thân Nhân Hiếu","className":"11A2"},{"name":"Dương Văn Hợp","className":"11A2"},{"name":"Nguyễn Văn Hợp","className":"11A2"},{"name":"Hoàng Thị Thu Huyền","className":"11A2"},{"name":"Nguyễn Thị Thu Huyền","className":"11A2"},{"name":"Hoàng Xuân Khánh","className":"11A2"},{"name":"Nguyễn Thị Ngọc Lan","className":"11A2"},{"name":"Nguyễn Tùng Lâm","className":"11A2"},{"name":"Đặng Thị Lệ","className":"11A2"},{"name":"Ngọ Thị Thùy Linh","className":"11A2"},{"name":"Nguyễn Hà Linh","className":"11A2"},{"name":"Tạ Việt Long","className":"11A2"},{"name":"Nguyễn Thị Khánh Ly","className":"11A2"},{"name":"Hoàng Thị Mai","className":"11A2"},{"name":"Nguyễn Thị Hồng Ngát","className":"11A2"},{"name":"Dương Thanh Ngân","className":"11A2"},{"name":"Nguyễn Mỹ Nguyên","className":"11A2"},{"name":"Phạm Công Nguyên","className":"11A2"},{"name":"Nguyễn Thị Nguyệt","className":"11A2"},{"name":"Nguyễn Thị Hồng Nhung","className":"11A2"},{"name":"Bùi Thị Kim Oanh","className":"11A2"},{"name":"Lê Hồng Phi","className":"11A2"},{"name":"Dương Bảo Quốc","className":"11A2"},{"name":"Vũ Như Quỳnh","className":"11A2"},{"name":"Tạ Tuấn Tài","className":"11A2"},{"name":"Vũ Thanh Thảo","className":"11A2"},{"name":"Hoàng Bảo Thi","className":"11A2"},{"name":"Nguyễn Thị Lệ Thuý","className":"11A2"},{"name":"Vũ Thị Hoài Thương","className":"11A2"},{"name":"Dương Thanh Tú","className":"11A2"},{"name":"Dương Gia Vĩ","className":"11A2"},{"name":"Nguyễn Thị Thảo Vy","className":"11A2"},{"name":"Nguyễn Thị Tường Vy","className":"11A2"},{"name":"Nguyễn Thị Hải Yến","className":"11A2"},
-  {"name":"Mai Hà Anh","className":"11A3"},{"name":"Phạm Hữu Đức Anh","className":"11A3"},{"name":"Tạ Văn Ban","className":"11A3"},{"name":"Nguyễn Quỳnh Chi","className":"11A3"},{"name":"Phan Thùy Chi","className":"11A3"},{"name":"Ngô Đức Chiến","className":"11A3"},{"name":"Nguyễn Văn Chiến","className":"11A3"},{"name":"Thân Minh Chính","className":"11A3"},{"name":"Dương Quốc Cường","className":"11A3"},{"name":"Vũ Việt Cường","className":"11A3"},{"name":"Lưu Tiến Dũng","className":"11A3"},{"name":"Nguyễn Quang Dũng","className":"11A3"},{"name":"Lê Ánh Dương","className":"11A3"},{"name":"Lê Tiến Đạt","className":"11A3"},{"name":"Phạm Tiến Đạt","className":"11A3"},{"name":"Dương Thị Mỹ Hạnh","className":"11A3"},{"name":"Triệu Viết Hạnh","className":"11A3"},{"name":"Thân Thanh Hằng","className":"11A3"},{"name":"Nguyễn Văn Hiệp","className":"11A3"},{"name":"Dương Mạnh Hiếu","className":"11A3"},{"name":"Nguyễn Thế Hoàng","className":"11A3"},{"name":"Trần Gia Hoàng","className":"11A3"},{"name":"Vũ Xuân Hùng","className":"11A3"},{"name":"Nguyễn Quang Huy","className":"11A3"},{"name":"Mai Thành Hưng","className":"11A3"},{"name":"Nguyễn Xuân Hưng","className":"11A3"},{"name":"Vương Thị Lan Hương","className":"11A3"},{"name":"Nguyễn Khánh Linh","className":"11A3"},{"name":"Nguyễn Thị Ngọc Mai","className":"11A3"},{"name":"Thân Ánh Ngọc","className":"11A3"},{"name":"Hoàng Thanh Phong","className":"11A3"},{"name":"Nguyễn Hoàng Phúc","className":"11A3"},{"name":"Chu Xuân Quang","className":"11A3"},{"name":"Nguyễn Mạnh Quân","className":"11A3"},{"name":"Nguyễn Hiền Thanh","className":"11A3"},{"name":"Dương Phương Thảo","className":"11A3"},{"name":"Nguyễn Đức Thắng","className":"11A3"},{"name":"Giáp Mạnh Tiến","className":"11A3"},{"name":"Nguyễn Quang Tới","className":"11A3"},{"name":"Bùi Thị Phương Trang","className":"11A3"},{"name":"Dương Huyền Trang","className":"11A3"},{"name":"Tạ Thị Huyền Trang","className":"11A3"},{"name":"Nguyễn Dương Minh Trí","className":"11A3"},{"name":"Nguyễn Văn Trọng","className":"11A3"},{"name":"Nguyễn Thành Trung","className":"11A3"},
-  {"name":"Dương Thị Lan Anh","className":"11A8"},{"name":"Nguyễn Thị Kim Anh","className":"11A8"},{"name":"Nguyễn Thị Quỳnh Anh","className":"11A8"},{"name":"Hoàng Lê Thanh Bắc","className":"11A8"},{"name":"Trần Ngọc Bích","className":"11A8"},{"name":"Hoàng Thị Bảo Châm","className":"11A8"},{"name":"Trần Ngọc Diễm","className":"11A8"},{"name":"Trần Văn Đông","className":"11A8"},{"name":"Dương Minh Đức","className":"11A8"},{"name":"Dương Văn Đức","className":"11A8"},{"name":"Đoàn Hương Giang","className":"11A8"},{"name":"Đỗ Hương Giang","className":"11A8"},{"name":"Nguyễn Hương Giang","className":"11A8"},{"name":"Nguyễn Thị Minh Giang","className":"11A8"},{"name":"Nguyễn Thị Trường Giang","className":"11A8"},{"name":"Bùi Thị Thanh Hà","className":"11A8"},{"name":"Dương Ngọc Hà","className":"11A8"},{"name":"Hoàng Thanh Hà","className":"11A8"},{"name":"Chu Thị Bích Hằng","className":"11A8"},{"name":"Nguyễn Thị Hằng","className":"11A8"},{"name":"Nguyễn Thị Mai Hồng","className":"11A8"},{"name":"Đặng Thị Kim Huệ","className":"11A8"},{"name":"Lê Thu Hương","className":"11A8"},{"name":"Phạm Mai Hương","className":"11A8"},{"name":"Dương Thị Hương Lan","className":"11A8"},{"name":"Hoàng Ngọc Linh","className":"11A8"},{"name":"Nguyễn Ngọc Linh","className":"11A8"},{"name":"Nguyễn Thảo Linh","className":"11A8"},{"name":"Nguyễn Yến Linh","className":"11A8"},{"name":"Trần Thị Tâm Loan","className":"11A8"},{"name":"Hoàng Đức Mạnh","className":"11A8"},{"name":"Vũ Trà My","className":"11A8"},{"name":"Hoàng Thị Kiều Nga","className":"11A8"},{"name":"Hoắc Thị Thảo Nguyên","className":"11A8"},{"name":"Nguyễn Thị Quỳnh Như","className":"11A8"},{"name":"Nguyễn Thị Thắm","className":"11A8"},{"name":"Ninh Thị Ngọc Thiện","className":"11A8"},{"name":"Dương Thị Thúy","className":"11A8"},{"name":"Trần Thị Thu Trang","className":"11A8"},{"name":"Dương Thu Trang","className":"11A8"},{"name":"Vũ Thị Trang","className":"11A8"},{"name":"Đào Phương Uyên","className":"11A8"},{"name":"Nguyễn Thái Hồng Vân","className":"11A8"},{"name":"Nguyễn Thị Thảo Vân","className":"11A8"},{"name":"Đặng Tường Vy","className":"11A8"},{"name":"Nguyễn Bảo Yến","className":"11A8"},{"name":"Nguyễn Thị Phương Bảo Anh","className":"11A8"},{"name":"Phạm Quỳnh Anh","className":"11A8"},{"name":"Nguyễn Vũ Tùng Anh","className":"11A8"},{"name":"Hoàng Anh","className":"11A8"},{"name":"Nguyễn Ngọc Bảo","className":"11A8"},{"name":"Nguyễn Gia Bảo","className":"11A8"},{"name":"Nguyễn Quang Bảo","className":"11A8"},{"name":"Nguyễn Đức Cảnh","className":"11A8"},{"name":"Trần Thành Công","className":"11A8"},{"name":"Nguyễn Thị Ngọc Ánh","className":"11A8"},{"name":"Thân Nhân Đức","className":"11A8"},{"name":"Nguyễn Thế Đức","className":"11A8"},{"name":"Lã Trung Đức","className":"11A8"},{"name":"Nguyễn Văn Đức","className":"11A8"},{"name":"Lưu Thị Hiền","className":"11A8"},{"name":"Nguyễn Đình Hiệp","className":"11A8"},{"name":"Nguyễn Chí Hiếu","className":"11A8"},{"name":"Nguyễn Văn Hoàn","className":"11A8"},{"name":"Phạm Huy Hoàng","className":"11A8"},{"name":"Dương Gia Huy","className":"11A8"},{"name":"Phạm Văn Huy","className":"11A8"},{"name":"Nguyễn Văn Kiên","className":"11A8"},{"name":"Dương Ngô Khánh Lâm","className":"11A8"},{"name":"Nguyễn Hoàng Linh","className":"11A8"},{"name":"Nguyễn Phương Linh","className":"11A8"},{"name":"Hoàng Phương Linh","className":"11A8"},{"name":"Nguyễn Hoàng Minh Long","className":"11A8"},{"name":"Dương Văn Lương","className":"11A8"},{"name":"Dương Văn Nhất","className":"11A8"},{"name":"Phạm Nguyễn Hạo Nhiên","className":"11A8"},{"name":"Nguyễn Mạnh Quân","className":"11A8"},{"name":"Hoàng Anh Quốc","className":"11A8"},{"name":"Phan Mạnh Tiến","className":"11A8"},{"name":"Dương Việt Tú","className":"11A8"},{"name":"Nguyễn Thanh Tuyền","className":"11A8"},{"name":"Nguyễn Phương Thảo","className":"11A8"},{"name":"Hoàng Tuấn Hùng","className":"11A8"},{"name":"Nguyễn Thị Phương Thuý","className":"11A8"},{"name":"Hoàng Thanh Trà","className":"11A8"},{"name":"Nguyễn Phương Trang","className":"11A8"},{"name":"Nguyễn Thị Ngọc Trâm","className":"11A8"},{"name":"Phạm Như Hoài Trân","className":"11A8"},{"name":"Nguyễn Thị Hải Vân","className":"11A8"},{"name":"Hoàng Thảo Vi","className":"11A8"},{"name":"Nguyễn Đức Toàn","className":"11A8"},
-  {"name":"NGUYỄN ĐỨC AN","className":"11A10"},{"name":"HOÀNG ĐỨC ANH","className":"11A10"},{"name":"NGUYỄN THẾ ANH","className":"11A10"},{"name":"NGUYỄN ĐÔNG DƯƠNG","className":"11A10"},{"name":"NGUYỄN THỊ THÙY DƯƠNG","className":"11A10"},{"name":"TỐNG HOÀNG DƯƠNG","className":"11A10"},{"name":"GIÁP NAM HÀ","className":"11A10"},{"name":"NGUYỄN THẾ HẢI","className":"11A10"},{"name":"DƯƠNG THỊ HỒNG HẠNH","className":"11A10"},{"name":"NGUYỄN THỊ HIỂN","className":"11A10"},{"name":"NGUYỄN ĐÌNH HIẾU","className":"11A10"},{"name":"NGUYỄN TRUNG HIẾU","className":"11A10"},{"name":"NGUYỄN THỊ HUỆ","className":"11A10"},{"name":"LÊ GIA HUY","className":"11A10"},{"name":"NGUYỄN THANH HUYỀN","className":"11A10"},{"name":"THÂN THU HUYỀN","className":"11A10"},{"name":"NGUYỄN TUẤN HƯNG","className":"11A10"},{"name":"NGUYỄN THỊ LAN HƯƠNG","className":"11A10"},{"name":"HOÀNG TRUNG KIÊN","className":"11A10"},{"name":"TRẦN THỊ NGỌC LAN","className":"11A10"},{"name":"THÂN THỊ PHƯƠNG LINH","className":"11A10"},{"name":"HOÀNG KHÁNH LY","className":"11A10"},{"name":"NGUYỄN CẨM LY","className":"11A10"},{"name":"VŨ THỊ KHÁNH LY","className":"11A10"},{"name":"NGUYỄN VĂN MẠNH","className":"11A10"},{"name":"NGUYỄN ĐÌNH MINH","className":"11A10"},{"name":"NGUYỄN ĐỨC MINH","className":"11A10"},{"name":"ĐẶNG THỊ TRÀ MY","className":"11A10"},{"name":"DƯƠNG BẢO NGỌC","className":"11A10"},{"name":"LÝ BẢO NGỌC","className":"11A10"},{"name":"NGUYỄN BẢO NGỌC","className":"11A10"},{"name":"NGUYỄN VĂN PHONG","className":"11A10"},{"name":"NGUYỄN THỊ MAI PHƯƠNG","className":"11A10"},{"name":"PHẠM THỊ THẢO","className":"11A10"},{"name":"VŨ THANH THẢO","className":"11A10"},{"name":"NGUYỄN ĐỨC THẮNG","className":"11A10"},{"name":"ĐOÀN THỊ THU THỦY","className":"11A10"},{"name":"NGUYỄN THỊ THU THÚY","className":"11A10"},{"name":"HOÀNG THI THƯ","className":"11A10"},{"name":"LÊ HUỲNH ANH THƯ","className":"11A10"},{"name":"ĐỒNG XUÂN TỚI","className":"11A10"},{"name":"ĐOÀN BÁ TRƯỜNG","className":"11A10"},{"name":"VŨ THỊ TUẤN TÚ","className":"11A10"},{"name":"NGUYỄN THỊ HẢI YẾN","className":"11A10"},
-  {"name":"Dương Thị Minh An","className":"10A4"},{"name":"Nguyễn Quang Hoàng Anh","className":"10A4"},{"name":"Phùng Thế Anh","className":"10A4"},{"name":"Trần Đức Hoàng Anh","className":"10A4"},{"name":"Dương Văn Bảo","className":"10A4"},{"name":"Vũ Đăng Bình","className":"10A4"},{"name":"Dương Văn Bộ","className":"10A4"},{"name":"Hoàng Huyền Diệp","className":"10A4"},{"name":"Nguyễn Ngọc Diệp","className":"10A4"},{"name":"Dương Văn Dũng","className":"10A4"},{"name":"Nguyễn Văn Dũng","className":"10A4"},{"name":"Phạm Tấn Dũng","className":"10A4"},{"name":"Lưu Khang Duy","className":"10A4"},{"name":"Vương Đăng Duy","className":"10A4"},{"name":"Nguyễn Chiến Hào","className":"10A4"},{"name":"Hà Thị Thu Hằng","className":"10A4"},{"name":"Nguyễn Quang Huy","className":"10A4"},{"name":"Nguyễn Tiến Hưởng","className":"10A4"},{"name":"Trần Văn Khải","className":"10A4"},{"name":"Dương Mai Đăng Khoa","className":"10A4"},{"name":"Nguyễn Ngọc Hiểu Lam","className":"10A4"},{"name":"Nguyễn Hoàng Lâm","className":"10A4"},{"name":"Nguyễn Văn Lân","className":"10A4"},{"name":"Dương Nhật Long","className":"10A4"},{"name":"Giáp Việt Long","className":"10A4"},{"name":"Nguyễn Tuấn Minh","className":"10A4"},{"name":"Trần Hoàng Minh","className":"10A4"},{"name":"Đỗ Thành Nam","className":"10A4"},{"name":"Ngụy Kiều Ngân","className":"10A4"},{"name":"Nguyễn Bích Ngọc","className":"10A4"},{"name":"Nguyễn Minh Ngọc","className":"10A4"},{"name":"Nguyễn Thị Hoàng Ngọc","className":"10A4"},{"name":"Hoàng Trần Minh Nguyệt","className":"10A4"},{"name":"Đỗ Thị Yến Nhi","className":"10A4"},{"name":"Nguyễn Thế Quân","className":"10A4"},{"name":"Vũ Đình Tùng","className":"10A4"},{"name":"Nguyễn Hải Thanh","className":"10A4"},{"name":"Nguyễn Tiến Thành","className":"10A4"},{"name":"Phạm Hoàng Thành","className":"10A4"},{"name":"Nguyễn Phương Thảo","className":"10A4"},{"name":"Hoàng Lê Minh Thư","className":"10A4"},{"name":"Thân Thị Anh Thư","className":"10A4"},{"name":"Chu Thị Hiền Trang","className":"10A4"},{"name":"Lê Minh Trường","className":"10A4"},{"name":"Lê Thúy Uyên","className":"10A4"},{"name":"Dương Văn Phúc","className":"10A4"},{"name":"Tạ Quỳnh Anh","className":"10A4"},{"name":"Dương Bảo Anh","className":"10A4"},{"name":"Dương Thị Vân Anh","className":"10A4"},{"name":"Dương Tuệ Anh","className":"10A4"},{"name":"Đào Nhật Linh Anh","className":"10A4"},{"name":"Trần Phương Anh","className":"10A4"},{"name":"Bùi Phan Anh","className":"10A4"},{"name":"Nguyễn Thị Bình","className":"10A4"},{"name":"Dương Thị Thanh Cúc","className":"10A4"},{"name":"Lê Thị Dung","className":"10A4"},{"name":"Thân Đức Duy","className":"10A4"},{"name":"Nguyễn Tiến Đông","className":"10A4"},{"name":"Nguyễn Ngọc Hải Hà","className":"10A4"},{"name":"Đỗ Thị Hồng Hạnh","className":"10A4"},{"name":"Nguyễn Thị Diễm Hằng","className":"10A4"},{"name":"Nguyễn Minh Hiền","className":"10A4"},{"name":"Vũ Minh Hiền","className":"10A4"},{"name":"Nguyễn Thị Thu Hoài","className":"10A4"},{"name":"Nguyễn Khánh Huyền","className":"10A4"},{"name":"Ngô Thanh Hương","className":"10A4"},{"name":"Nguyễn Tuấn Khang","className":"10A4"},{"name":"Nguyễn Thành Lãm","className":"10A4"},{"name":"Vũ Thị Thùy Lan","className":"10A4"},{"name":"Lương Bảo Lâm","className":"10A4"},{"name":"Đàm Thị Khánh Linh","className":"10A4"},{"name":"Hoàng Thị Thùy Linh","className":"10A4"},{"name":"Nguyễn Hải Linh","className":"10A4"},{"name":"Dương Thị Ngọc Ly","className":"10A4"},{"name":"Nguyễn Bá Bảo Minh","className":"10A4"},{"name":"Lê Nguyễn Trà My","className":"10A4"},{"name":"Nguyễn Thị Hằng Nga","className":"10A4"},{"name":"Nguyễn Thị Thanh Nhàn","className":"10A4"},{"name":"Dương Hoàng Yến Nhi","className":"10A4"},{"name":"Nguyễn Thị Quỳnh Như","className":"10A4"},{"name":"Đào Anh Quân","className":"10A4"},{"name":"Trần Thị Như Quỳnh","className":"10A4"},{"name":"Dương Thị Cẩm Tú","className":"10A4"},{"name":"Nguyễn Thị Phương Thảo","className":"10A4"},{"name":"Nguyễn Anh Thơ","className":"10A4"},{"name":"Vũ Thị Hà Thu","className":"10A4"},{"name":"Đỗ Thị Trang","className":"10A4"},{"name":"Dương Huyền Trang","className":"10A4"},{"name":"Nguyễn Thị Thảo Vy","className":"10A4"},{"name":"Phạm Thị Thùy","className":"10A4"},{"name":"Hoàng Thị Hường","className":"10A4"},
-  {"name":"Chúc Thị Phương Anh","className":"11A5"},{"name":"Dương Nguyễn Phương Anh","className":"11A5"},{"name":"Nguyễn Huyền Anh","className":"11A5"},{"name":"Triệu Gia Bảo","className":"11A5"},{"name":"Nguyễn Duy Biên","className":"11A5"},{"name":"Lê Minh Công","className":"11A5"},{"name":"Nguyễn Văn Dũng","className":"11A5"},{"name":"Nguyễn Văn Duy","className":"11A5"},{"name":"Tạ Văn Duy","className":"11A5"},{"name":"Nguyễn Văn Đồng","className":"11A5"},{"name":"Tạ Trung Đức","className":"11A5"},{"name":"Hoàng Thị Thu Hằng","className":"11A5"},{"name":"Nguyễn Thị Thu Hiền","className":"11A5"},{"name":"Hoàng Trung Hiếu","className":"11A5"},{"name":"Giáp Thị Ngọc Huệ","className":"11A5"},{"name":"Lê Ngọc Huy","className":"11A5"},{"name":"Nguyễn Thị Khánh Huyền","className":"11A5"},{"name":"Lê Ngọc Khánh","className":"11A5"},{"name":"Dương Anh Linh","className":"11A5"},{"name":"Phạm Khánh Linh","className":"11A5"},{"name":"Lê Thị Quỳnh Mai","className":"11A5"},{"name":"Thân Đức Mạnh","className":"11A5"},{"name":"Lê Thị Phương Minh","className":"11A5"},{"name":"Giáp Thị Trà My","className":"11A5"},{"name":"Nguyễn Hoàng My","className":"11A5"},{"name":"Nguyễn Hoàng Vân Ngọc","className":"11A5"},{"name":"Dương Ngọc Nhi","className":"11A5"},{"name":"Nguyễn Thị Hồng Nhung","className":"11A5"},{"name":"Thân Thị Tuyết Nhung","className":"11A5"},{"name":"Ninh Nguyễn Diệu Oanh","className":"11A5"},{"name":"Dương Thanh Phong","className":"11A5"},{"name":"Đàm Tuấn Phong","className":"11A5"},{"name":"Nguyễn Hồng Phong","className":"11A5"},{"name":"Nguyễn Đăng Thiên Phú","className":"11A5"},{"name":"Nguyễn Đức Quảng","className":"11A5"},{"name":"Dương Ngọc Sơn","className":"11A5"},{"name":"Nguyễn Đình Thanh","className":"11A5"},{"name":"Chu Hoài Thương","className":"11A5"},{"name":"Nguyễn Việt Tiến","className":"11A5"},{"name":"Đoàn Thị Quỳnh Trang","className":"11A5"},{"name":"Lâm Thị Trang","className":"11A5"},{"name":"Nguyễn Thị Huyền Trang","className":"11A5"},{"name":"Phạm Đình Tuyên","className":"11A5"},{"name":"Thân Thị Ánh Tuyết","className":"11A5"},{"name":"Vũ Nguyễn Tường Vi","className":"11A5"},{"name":"Giáp Lâm Vũ","className":"11A5"}
-];
-
-// ========== STATE ==========
+// ================= STATE =================
 let state = {
   classes: [],
   students: [],
   registrations: [],
   teacherPass: '123456',
   adminPass: 'admin123',
+  locked: false,
+  lockedAt: null,
   isTeacherUnlocked: false,
   isAdminUnlocked: false,
-  currentTeacherClass: null,
-  restored: false
+  currentTeacherClass: null
 };
 
-// ========== KHÔI PHỤC + LẮNG NGHE FIREBASE ==========
-function initFirebaseListeners() {
-  db.ref('.info/connected').on('value', (snap) => {
-    const el = document.getElementById('syncStatus');
-    if (snap.val() === true) {
-      el.className = 'sync-status online';
-      el.textContent = '🟢 Đã kết nối Firebase — dữ liệu đồng bộ realtime';
-      
-      // Tự động khôi phục 1 lần duy nhất lên Firebase nếu trống
-      if (!state.restored) {
-        state.restored = true;
-        db.ref('classes').once('value').then(snap => {
-          if (!snap.val() || snap.val().length === 0) {
-            db.ref('classes').set(RESTORE_CLASSES);
-          }
-        });
-        db.ref('students').once('value').then(snap => {
-          if (!snap.val() || Object.keys(snap.val()).length === 0) {
-            const obj = {};
-            RESTORE_STUDENTS.forEach((s, i) => { obj['s' + i] = s; });
-            db.ref('students').set(obj);
-          }
-        });
-      }
-    } else {
-      el.className = 'sync-status offline';
-      el.textContent = '🔴 Mất kết nối — đang thử lại...';
-    }
-  });
+// ================= CHUẨN HÓA & SẮP XẾP THEO TÊN (CHỮ CUỐI) =================
+function normName(s) {
+  return String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+}
+function getGivenName(fullName) {
+  const parts = normName(fullName).split(' ');
+  return parts[parts.length - 1] || '';
+}
+function compareByGivenName(a, b) {
+  const nameA = normName(typeof a === 'string' ? a : a.name);
+  const nameB = normName(typeof b === 'string' ? b : b.name);
+  const givenA = getGivenName(nameA);
+  const givenB = getGivenName(nameB);
+  const cmp = givenA.localeCompare(givenB, 'vi', { sensitivity: 'base' });
+  if (cmp !== 0) return cmp;
+  return nameA.localeCompare(nameB, 'vi', { sensitivity: 'base' });
+}
+function sortByGivenName(arr) {
+  return arr.slice().sort(compareByGivenName);
+}
 
-  db.ref('classes').on('value', (snap) => {
+// ================= FIREBASE LISTENERS =================
+function initFirebaseListeners() {
+  db.ref('classes').on('value', snap => {
     state.classes = snap.val() || [];
     renderForm();
     if (state.isAdminUnlocked) loadAdmin();
     if (state.isTeacherUnlocked) loadTeacher();
   });
 
-  db.ref('students').on('value', (snap) => {
+  db.ref('students').on('value', snap => {
     const val = snap.val() || {};
-    state.students = Object.values(val).filter(Boolean);
+    state.students = Object.values(val).filter(Boolean).map(s => ({
+      ...s,
+      name: normName(s.name),
+      className: String(s.className || '').trim()
+    }));
     if (state.isTeacherUnlocked) loadTeacher();
     if (state.isAdminUnlocked) loadAdmin();
   });
 
-  db.ref('registrations').on('value', (snap) => {
+  db.ref('registrations').on('value', snap => {
     const val = snap.val() || {};
     state.registrations = Object.values(val).filter(Boolean);
     if (state.isTeacherUnlocked) loadTeacher();
+    if (!state.locked) onStudentChange();
   });
 
-  db.ref('settings/teacherPass').on('value', (snap) => {
-    state.teacherPass = snap.val() || '123456';
+  db.ref('settings/teacherPass').on('value', snap => { state.teacherPass = snap.val() || '123456'; });
+  db.ref('settings/adminPass').on('value', snap => { state.adminPass = snap.val() || 'admin123'; });
+
+  db.ref('settings/locked').on('value', snap => {
+    state.locked = !!snap.val();
+    updateLockUI();
+    if (!state.locked) onStudentChange();
   });
-  db.ref('settings/adminPass').on('value', (snap) => {
-    state.adminPass = snap.val() || 'admin123';
+  db.ref('settings/lockedAt').on('value', snap => {
+    state.lockedAt = snap.val() || null;
+    updateLockUI();
   });
 }
 
-// ========== GHI DỮ LIỆU ==========
-function saveClassesToFirebase() {
-  db.ref('classes').set(state.classes);
+function updateLockUI() {
+  const banner = document.getElementById('studentLockBanner');
+  const formArea = document.getElementById('studentFormArea');
+  if (state.locked) {
+    const timeStr = state.lockedAt ? new Date(state.lockedAt).toLocaleString('vi-VN') : '';
+    banner.classList.remove('hidden');
+    banner.innerHTML = `🔒 DANH SÁCH ĐÃ CHỐT${timeStr ? ' lúc ' + timeStr : ''}<br><span style="font-weight:normal;font-size:13px">Học sinh không thể đăng ký hoặc thay đổi nữa. Vui lòng liên hệ giáo viên nếu cần hỗ trợ.</span>`;
+    formArea.classList.add('hidden');
+  } else {
+    banner.classList.add('hidden');
+    formArea.classList.remove('hidden');
+  }
+
+  const badgeHtml = state.locked
+    ? `<span class="badge pending">🔒 ĐÃ CHỐT${state.lockedAt ? ' (' + new Date(state.lockedAt).toLocaleString('vi-VN') + ')' : ''}</span>`
+    : `<span class="badge done">🔓 Đang mở</span>`;
+  const tBadge = document.getElementById('teacherLockStatusBadge');
+  if (tBadge) tBadge.innerHTML = badgeHtml;
+
+  const adminStatus = document.getElementById('adminLockStatus');
+  const btnLock = document.getElementById('btnLockList');
+  const btnUnlock = document.getElementById('btnUnlockList');
+  if (adminStatus) {
+    adminStatus.innerHTML = state.locked
+      ? `🔒 <b>ĐÃ CHỐT DANH SÁCH</b>${state.lockedAt ? ' lúc ' + new Date(state.lockedAt).toLocaleString('vi-VN') : ''}. Học sinh không thể sửa đổi.`
+      : `🔓 <b>Đang mở đăng ký.</b> Học sinh có thể đăng ký và đổi ý (ghi đè).`;
+  }
+  if (btnLock && btnUnlock) {
+    btnLock.classList.toggle('hidden', state.locked);
+    btnUnlock.classList.toggle('hidden', !state.locked);
+  }
 }
+
+function saveClassesToFirebase() { db.ref('classes').set(state.classes); }
 function saveStudentsToFirebase() {
   const obj = {};
-  state.students.forEach((s, i) => { obj['s' + i] = s; });
+  state.students.forEach((s, i) => { obj['s' + i] = { name: normName(s.name), className: s.className }; });
   db.ref('students').set(obj);
 }
-function addRegistrationToFirebase(reg) {
-  const id = 'r' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-  db.ref('registrations/' + id).set(reg);
+
+function saveRegistrationOverwrite(reg) {
+  db.ref('registrations').once('value').then(snap => {
+    const val = snap.val() || {};
+    const updates = {};
+    Object.keys(val).forEach(k => {
+      const item = val[k];
+      if (item && item.name && item.className &&
+          normName(item.name).toLowerCase() === normName(reg.name).toLowerCase() &&
+          item.className.trim() === reg.className.trim()) {
+        updates['registrations/' + k] = null;
+      }
+    });
+    const key = reg.className.trim() + '__' + encodeKey(normName(reg.name).toLowerCase());
+    updates['registrations/' + key] = reg;
+    db.ref().update(updates);
+  });
 }
 
-// ========== TABS ==========
+function encodeKey(str) {
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '_');
+}
+function keyOf(obj) { return normName(obj.name).toLowerCase() + '|' + String(obj.className || '').trim(); }
+function buildRegMap() {
+  const map = {};
+  state.registrations.forEach(r => { map[keyOf(r)] = r; });
+  return map;
+}
+function getStudentStatus(student, regMap) {
+  const r = regMap[keyOf(student)];
+  if (!r) return 'pending';
+  return r.registered ? 'yes' : 'no';
+}
+
+// ================= TABS =================
 function showTab(tab, btn) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
@@ -385,8 +503,6 @@ function showTab(tab, btn) {
     } else {
       document.getElementById('teacherLock').classList.remove('hidden');
       document.getElementById('teacherContent').classList.add('hidden');
-      document.getElementById('teacherPassInput').value = '';
-      document.getElementById('teacherPassError').textContent = '';
     }
   }
   if (tab === 'admin') {
@@ -397,18 +513,27 @@ function showTab(tab, btn) {
     } else {
       document.getElementById('adminLock').classList.remove('hidden');
       document.getElementById('adminContent').classList.add('hidden');
-      document.getElementById('adminPassInput').value = '';
-      document.getElementById('adminPassError').textContent = '';
     }
   }
 }
 
-// ========== FORM ==========
+// ================= CHỐT / MỞ KHÓA =================
+function chotDanhSach() {
+  if (!confirm('Chốt danh sách đăng ký?\nSau khi chốt, học sinh sẽ KHÔNG thể đăng ký hoặc sửa đổi nữa.')) return;
+  const now = new Date().toISOString();
+  db.ref('settings').update({ locked: true, lockedAt: now }).then(() => toast('🔒 Đã chốt danh sách!'));
+}
+function moKhoaDanhSach() {
+  if (!confirm('Mở khóa danh sách để học sinh có thể đăng ký / sửa đổi lại?')) return;
+  db.ref('settings').update({ locked: false, lockedAt: null }).then(() => toast('🔓 Đã mở khóa danh sách'));
+}
+
+// ================= FORM ĐĂNG KÝ =================
 function renderForm() {
   const select = document.getElementById('className');
   const current = select.value;
   select.innerHTML = '<option value="">-- Chọn lớp --</option>' +
-    state.classes.map(c => `<option value="${c}">${c}</option>`).join('');
+    state.classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
   if (current && state.classes.includes(current)) select.value = current;
 }
 
@@ -417,11 +542,11 @@ function onClassChange() {
   const studentSelect = document.getElementById('studentName');
   const questionBox = document.getElementById('questionBox');
   const submitBtn = document.getElementById('submitBtn');
-  const alreadyBox = document.getElementById('alreadyDoneBox');
+  const prevBox = document.getElementById('prevAnswerBox');
 
+  prevBox.style.display = 'none';
   questionBox.style.display = 'none';
   submitBtn.style.display = 'none';
-  alreadyBox.style.display = 'none';
   document.querySelectorAll('input[name="register"]').forEach(r => r.checked = false);
 
   if (!className) {
@@ -429,19 +554,15 @@ function onClassChange() {
     studentSelect.disabled = true;
     return;
   }
+  const list = sortByGivenName(state.students.filter(s => s.className === className));
 
-  const studentsInClass = state.students
-    .filter(s => s.className === className)
-    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
-
-  if (studentsInClass.length === 0) {
+  if (list.length === 0) {
     studentSelect.innerHTML = '<option value="">-- Lớp này chưa có HS --</option>';
     studentSelect.disabled = true;
     return;
   }
-
   studentSelect.innerHTML = '<option value="">-- Chọn tên --</option>' +
-    studentsInClass.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+    list.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
   studentSelect.disabled = false;
 }
 
@@ -450,99 +571,90 @@ function onStudentChange() {
   const name = document.getElementById('studentName').value;
   const questionBox = document.getElementById('questionBox');
   const submitBtn = document.getElementById('submitBtn');
-  const alreadyBox = document.getElementById('alreadyDoneBox');
+  const prevBox = document.getElementById('prevAnswerBox');
 
   if (!name) {
+    prevBox.style.display = 'none';
     questionBox.style.display = 'none';
     submitBtn.style.display = 'none';
-    alreadyBox.style.display = 'none';
     return;
   }
 
-  const existing = state.registrations.find(r =>
-    r.name.toLowerCase() === name.toLowerCase() && r.className === className
-  );
-
+  const existing = state.registrations.find(r => keyOf(r) === keyOf({ name, className }));
   if (existing) {
-    questionBox.style.display = 'none';
-    submitBtn.style.display = 'none';
-    alreadyBox.style.display = 'block';
-    document.getElementById('alreadyDoneText').textContent =
-      `Bạn đã chọn "${existing.registered ? 'CÓ đăng ký' : 'KHÔNG đăng ký'}" lúc ` +
-      `${new Date(existing.timestamp).toLocaleString('vi-VN')}. Nếu muốn đổi, hãy báo giáo viên.`;
+    const timeStr = new Date(existing.timestamp).toLocaleString('vi-VN');
+    const ans = existing.registered ? 'CÓ đăng ký' : 'KHÔNG đăng ký';
+    prevBox.style.display = 'block';
+    prevBox.innerHTML = `📌 Bạn đã chọn <b>${ans}</b> lúc ${timeStr}.<br>` +
+      (state.locked ? `Danh sách đã chốt nên không thể đổi nữa.` : `Bạn có thể chọn lại bên dưới rồi bấm gửi để <b>cập nhật đè</b>.`);
   } else {
-    alreadyBox.style.display = 'none';
+    prevBox.style.display = 'none';
+  }
+
+  if (!state.locked) {
     questionBox.style.display = 'block';
     submitBtn.style.display = 'block';
   }
 }
 
 function submitOrder() {
+  if (state.locked) return toast('Danh sách đã chốt, không thể thay đổi', 'error');
+
   const className = document.getElementById('className').value;
   const name = document.getElementById('studentName').value;
   const regValue = document.querySelector('input[name="register"]:checked')?.value;
-
   if (!className) return toast('Vui lòng chọn lớp', 'error');
   if (!name) return toast('Vui lòng chọn tên', 'error');
   if (!regValue) return toast('Vui lòng chọn CÓ hoặc KHÔNG', 'error');
 
   const registered = regValue === 'yes';
-  const reg = { name, className, registered, timestamp: new Date().toISOString() };
-
-  addRegistrationToFirebase(reg);
-  toast(registered ? '✅ Đã đăng ký mua sách!' : '✅ Đã ghi nhận: không đăng ký');
+  const reg = { name: normName(name), className: className.trim(), registered, timestamp: new Date().toISOString() };
+  saveRegistrationOverwrite(reg);
+  toast(registered ? '✅ Đã ghi nhận: CÓ đăng ký!' : '✅ Đã ghi nhận: KHÔNG đăng ký!');
 
   document.getElementById('className').value = '';
   onClassChange();
 }
 
-// ========== GIÁO VIÊN ==========
+// ================= GIÁO VIÊN =================
 function checkTeacherPass() {
   const input = document.getElementById('teacherPassInput').value;
-  const errorEl = document.getElementById('teacherPassError');
-
+  const err = document.getElementById('teacherPassError');
   if (input === state.teacherPass) {
     state.isTeacherUnlocked = true;
     document.getElementById('teacherLock').classList.add('hidden');
     document.getElementById('teacherContent').classList.remove('hidden');
     loadTeacher();
   } else {
-    errorEl.textContent = '❌ Mật khẩu không đúng';
+    err.textContent = '❌ Mật khẩu không đúng';
     document.getElementById('teacherPassInput').value = '';
   }
 }
-
 function lockTeacher() {
   state.isTeacherUnlocked = false;
   state.currentTeacherClass = null;
   document.getElementById('teacherLock').classList.remove('hidden');
   document.getElementById('teacherContent').classList.add('hidden');
-  document.getElementById('teacherPassInput').value = '';
-  document.getElementById('teacherPassError').textContent = '';
 }
 
 function loadTeacher() {
   const regMap = buildRegMap();
-
-  let countYes = 0, countNo = 0, countNone = 0;
+  let countYes = 0, countNo = 0, countPending = 0;
   state.students.forEach(s => {
-    const k = keyOf(s);
-    if (k in regMap) {
-      if (regMap[k].registered) countYes++; else countNo++;
-    } else countNone++;
+    const st = getStudentStatus(s, regMap);
+    if (st === 'yes') countYes++;
+    else if (st === 'no') countNo++;
+    else countPending++;
   });
 
   document.getElementById('teacherOverallStats').innerHTML = `
     <div class="stat"><div class="stat-num" style="color:#38a169">${countYes}</div><div class="stat-label">✅ Có đăng ký</div></div>
     <div class="stat"><div class="stat-num" style="color:#e53e3e">${countNo}</div><div class="stat-label">❌ Không đăng ký</div></div>
-    <div class="stat"><div class="stat-num" style="color:#a0aec0">${countNone}</div><div class="stat-label">⏳ Chưa phản hồi</div></div>
+    <div class="stat"><div class="stat-num" style="color:#718096">${countPending}</div><div class="stat-label">⏳ Chưa phản hồi</div></div>
     <div class="stat"><div class="stat-num">${state.students.length}</div><div class="stat-label">Tổng học sinh</div></div>
   `;
 
-  const classesWithStudents = state.classes.filter(cls => 
-    state.students.some(s => s.className === cls)
-  );
-  // Thêm các lớp có HS nhưng không nằm trong mảng classes (nếu có)
+  const classesWithStudents = state.classes.filter(cls => state.students.some(s => s.className === cls));
   state.students.forEach(s => {
     if (!classesWithStudents.includes(s.className)) classesWithStudents.push(s.className);
   });
@@ -550,233 +662,694 @@ function loadTeacher() {
 
   document.getElementById('classGrid').innerHTML = classesWithStudents.map(cls => {
     const students = state.students.filter(s => s.className === cls);
-    let yes = 0, no = 0, none = 0;
+    let yes = 0, no = 0, pending = 0;
     students.forEach(s => {
-      const k = keyOf(s);
-      if (k in regMap) {
-        if (regMap[k].registered) yes++; else no++;
-      } else none++;
+      const st = getStudentStatus(s, regMap);
+      if (st === 'yes') yes++;
+      else if (st === 'no') no++;
+      else pending++;
     });
     const active = state.currentTeacherClass === cls ? 'active' : '';
     return `<div class="class-card ${active}" onclick="selectClass('${escapeAttr(cls)}')">
       <div class="class-name">${escapeHtml(cls)}</div>
-      <div class="class-info">${students.length} HS • ✅${yes} ❌${no} ⏳${none}</div>
+      <div class="class-info">${students.length} HS • ✅${yes} ❌${no} ⏳${pending}</div>
     </div>`;
   }).join('');
 
-  if (state.currentTeacherClass) {
-    renderClassDetail(state.currentTeacherClass);
-  } else {
-    document.getElementById('classDetail').classList.add('hidden');
-  }
+  if (state.currentTeacherClass) renderClassDetail(state.currentTeacherClass);
+  else document.getElementById('classDetail').classList.add('hidden');
 }
 
-function selectClass(className) {
-  state.currentTeacherClass = className;
+function selectClass(cls) {
+  state.currentTeacherClass = cls;
   document.querySelectorAll('.class-card').forEach(el => {
     const name = el.querySelector('.class-name').textContent;
-    if (name === className) el.classList.add('active');
-    else el.classList.remove('active');
+    el.classList.toggle('active', name === cls);
   });
-  renderClassDetail(className);
+  renderClassDetail(cls);
 }
 
-function renderClassDetail(className) {
-  const detail = document.getElementById('classDetail');
-  detail.classList.remove('hidden');
-  document.getElementById('classDetailTitle').textContent = `📋 Lớp ${className}`;
-
+function renderClassDetail(cls) {
+  document.getElementById('classDetail').classList.remove('hidden');
+  document.getElementById('classDetailTitle').textContent = `📋 Lớp ${cls}`;
   const regMap = buildRegMap();
-  const students = state.students
-    .filter(s => s.className === className)
-    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+  const students = sortByGivenName(state.students.filter(s => s.className === cls));
 
-  let yes = 0, no = 0, none = 0;
+  let yes = 0, no = 0, pending = 0;
   students.forEach(s => {
-    const k = keyOf(s);
-    if (k in regMap) {
-      if (regMap[k].registered) yes++; else no++;
-    } else none++;
+    const st = getStudentStatus(s, regMap);
+    if (st === 'yes') yes++;
+    else if (st === 'no') no++;
+    else pending++;
   });
 
   document.getElementById('classDetailStats').innerHTML = `
     <div class="stat"><div class="stat-num" style="color:#38a169">${yes}</div><div class="stat-label">✅ Có đăng ký</div></div>
     <div class="stat"><div class="stat-num" style="color:#e53e3e">${no}</div><div class="stat-label">❌ Không đăng ký</div></div>
-    <div class="stat"><div class="stat-num" style="color:#a0aec0">${none}</div><div class="stat-label">⏳ Chưa phản hồi</div></div>
-    <div class="stat"><div class="stat-num">${students.length}</div><div class="stat-label">Sĩ số</div></div>
+    <div class="stat"><div class="stat-num" style="color:#718096">${pending}</div><div class="stat-label">⏳ Chưa phản hồi</div></div>
+    <div class="stat"><div class="stat-num">${students.length}</div><div class="stat-label">Tổng sĩ số</div></div>
   `;
 
   const tbody = document.querySelector('#classDetailTable tbody');
-  const tfoot = document.getElementById('classDetailFoot');
-
   if (students.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="empty">Lớp này chưa có HS</td></tr>';
-    tfoot.innerHTML = '';
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Lớp này chưa có HS</td></tr>';
     return;
   }
-
   tbody.innerHTML = students.map((s, i) => {
-    const k = keyOf(s);
-    const reg = regMap[k];
-    let yesCell, noCell, timeCell;
-    if (reg) {
-      yesCell = reg.registered ? '<span class="badge done">✓</span>' : '';
-      noCell = !reg.registered ? '<span class="badge pending">✓</span>' : '';
-      timeCell = new Date(reg.timestamp).toLocaleString('vi-VN');
+    const r = regMap[keyOf(s)];
+    const st = getStudentStatus(s, regMap);
+    const time = r ? new Date(r.timestamp).toLocaleString('vi-VN') : '—';
+    let yesCell = '', noCell = '', noteCell = '';
+    if (st === 'yes') {
+      yesCell = '<span class="badge done">✓</span>';
+      noteCell = '<span style="color:#276749;font-style:italic;font-weight:600">Đã đăng ký</span>';
+    } else if (st === 'no') {
+      noCell = '<span class="badge pending">✓</span>';
+      noteCell = '<span style="color:#9b2c2c;font-style:italic;font-weight:600">Không đăng ký</span>';
     } else {
-      yesCell = '';
-      noCell = '';
-      timeCell = '—';
+      noteCell = '<span style="color:#718096;font-style:italic">Chưa phản hồi</span>';
     }
     return `<tr>
       <td>${i + 1}</td>
-      <td>${escapeHtml(s.name)}</td>
+      <td style="${st === 'yes' ? 'font-weight:700' : ''}">${escapeHtml(normName(s.name))}</td>
       <td>${yesCell}</td>
       <td>${noCell}</td>
-      <td>${timeCell}</td>
+      <td>${noteCell}</td>
+      <td>${time}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ================= XEM TRƯỚC EXCEL =================
+function buildClassPreviewHTML(cls) {
+  const regMap = buildRegMap();
+  const students = sortByGivenName(state.students.filter(s => s.className === cls));
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}, ngày ${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+
+  let yes = 0, no = 0, pending = 0;
+  students.forEach(s => {
+    const st = getStudentStatus(s, regMap);
+    if (st === 'yes') yes++;
+    else if (st === 'no') no++;
+    else pending++;
+  });
+
+  const rows = students.map((s, i) => {
+    const st = getStudentStatus(s, regMap);
+    let yesMark = '', noMark = '', note = '', noteClass = 'note-pending', nameClass = '';
+    if (st === 'yes') {
+      yesMark = '✓'; note = 'Đã đăng ký'; noteClass = 'note-yes'; nameClass = 'name-yes';
+    } else if (st === 'no') {
+      noMark = '✓'; note = 'Không đăng ký'; noteClass = 'note-no';
+    } else {
+      note = 'Chưa phản hồi';
+    }
+    return `<tr>
+      <td class="center">${i + 1}</td>
+      <td class="${nameClass}">${escapeHtml(normName(s.name))}</td>
+      <td class="center">${escapeHtml(s.className)}</td>
+      <td class="${st === 'yes' ? 'yes-cell' : 'center'}">${yesMark}</td>
+      <td class="${st === 'no' ? 'no-cell' : 'center'}">${noMark}</td>
+      <td class="${noteClass}">${note}</td>
     </tr>`;
   }).join('');
 
-  tfoot.innerHTML = `<tr style="background:#edf2f7; font-weight:700">
-    <td>TỔNG</td>
-    <td></td>
-    <td>${yes}</td>
-    <td>${no}</td>
-    <td>Chưa: ${none}</td>
-  </tr>`;
+  const lockNote = state.locked && state.lockedAt
+    ? ` &nbsp;|&nbsp; 🔒 <b>ĐÃ CHỐT</b> lúc ${new Date(state.lockedAt).toLocaleString('vi-VN')}`
+    : '';
+
+  return `
+    <div class="excel-preview">
+      <div class="ep-header">
+        <div class="ep-title">DANH SÁCH THỐNG KÊ ĐĂNG KÝ - LỚP ${escapeHtml(cls).toUpperCase()}</div>
+        <div class="ep-sub">Cập nhật: ${timeStr} &nbsp;|&nbsp; Tổng sĩ số: ${students.length} học sinh${lockNote}</div>
+      </div>
+      <div class="ep-spacer"></div>
+      <div class="ep-summary">
+        <div class="ep-sum-col"><div class="ep-sum-label">TỔNG SĨ SỐ</div><div class="ep-sum-val">${students.length}</div></div>
+        <div class="ep-sum-col"><div class="ep-sum-label">CÓ ĐĂNG KÝ</div><div class="ep-sum-val">${yes}</div></div>
+        <div class="ep-sum-col"><div class="ep-sum-label">KHÔNG ĐĂNG KÝ</div><div class="ep-sum-val">${no}</div></div>
+        <div class="ep-sum-col"><div class="ep-sum-label">CHƯA PHẢN HỒI</div><div class="ep-sum-val">${pending}</div></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:42px">STT</th>
+            <th>Họ và tên</th>
+            <th style="width:62px">Lớp</th>
+            <th style="width:90px">Có đăng ký</th>
+            <th style="width:100px">Không đăng ký</th>
+            <th style="width:105px">Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>${rows || '<tr><td colspan="6" class="empty">Chưa có HS</td></tr>'}</tbody>
+      </table>
+    </div>
+  `;
 }
 
-// ========== HELPERS ==========
-function buildRegMap() {
-  const map = {};
-  state.registrations.forEach(r => { map[keyOf(r)] = r; });
-  return map;
+function previewCurrentClassExcel() {
+  if (!state.currentTeacherClass) return toast('Chưa chọn lớp', 'error');
+  const cls = state.currentTeacherClass;
+  document.getElementById('previewTitle').textContent = `Xem trước Excel — Lớp ${cls}`;
+  document.getElementById('previewBody').innerHTML = buildClassPreviewHTML(cls);
+  document.getElementById('previewExportBtn').textContent = '📤 Xuất / Chia sẻ lớp này';
+  document.getElementById('previewExportBtn').onclick = () => { closePreview(); exportCurrentClassExcel(); };
+  document.getElementById('previewModal').classList.remove('hidden');
 }
-function keyOf(obj) { return obj.name.toLowerCase() + '|' + obj.className; }
 
+function previewSummaryExcel() {
+  const classes = [...new Set(state.students.map(s => s.className))].sort();
+  if (classes.length === 0) return toast('Chưa có dữ liệu', 'error');
+  const regMap = buildRegMap();
+  let total = 0, totalYes = 0, totalNo = 0, totalPending = 0;
+  const rows = classes.map((cls, idx) => {
+    const sts = state.students.filter(s => s.className === cls);
+    let yes = 0, no = 0, pending = 0;
+    sts.forEach(s => {
+      const st = getStudentStatus(s, regMap);
+      if (st === 'yes') yes++;
+      else if (st === 'no') no++;
+      else pending++;
+    });
+    total += sts.length; totalYes += yes; totalNo += no; totalPending += pending;
+    const pct = sts.length ? Math.round(yes / sts.length * 100) : 0;
+    const filled = Math.round(pct / 10);
+    const bar = '█'.repeat(filled) + '░'.repeat(10 - filled) + ' ' + pct + '%';
+    return `<tr>
+      <td class="center">${idx + 1}</td>
+      <td class="center"><b>${cls}</b></td>
+      <td class="center">${sts.length}</td>
+      <td class="center" style="color:#22543d;font-weight:700">${yes}</td>
+      <td class="center" style="color:#742a2a;font-weight:700">${no}</td>
+      <td class="center" style="color:#718096">${pending}</td>
+      <td style="font-family:monospace;font-size:12px">${bar}</td>
+    </tr>`;
+  }).join('');
+
+  const lockNote = state.locked && state.lockedAt
+    ? ` | 🔒 ĐÃ CHỐT lúc ${new Date(state.lockedAt).toLocaleString('vi-VN')}`
+    : '';
+
+  document.getElementById('previewTitle').textContent = 'Xem trước Excel — Tổng hợp & Biểu đồ';
+  document.getElementById('previewBody').innerHTML = `
+    <div class="excel-preview">
+      <div class="ep-header">
+        <div class="ep-title">TỔNG HỢP ĐĂNG KÝ MUA SÁCH NĂM HỌC 2027 - 2028</div>
+        <div class="ep-sub">Tổng sĩ số: ${total} | Có ĐK: ${totalYes} | Không ĐK: ${totalNo} | Chưa PH: ${totalPending}${lockNote}</div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>STT</th><th>Lớp</th><th>Sĩ số</th><th>Có đăng ký</th><th>Không đăng ký</th><th>Chưa phản hồi</th><th>Tỉ lệ Có ĐK & Biểu đồ</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('previewExportBtn').textContent = '📤 Xuất / Chia sẻ tất cả lớp';
+  document.getElementById('previewExportBtn').onclick = () => { closePreview(); exportAllExcel(); };
+  document.getElementById('previewModal').classList.remove('hidden');
+}
+
+function closePreview() {
+  document.getElementById('previewModal').classList.add('hidden');
+}
+
+// ================= TỐI ƯU XUẤT EXCEL CHO ĐIỆN THOẠI =================
+const EXCEL_CDNS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
+  'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
+  'https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js'
+];
+let excelLoadPromise = null;
+
+function loadExcelJS() {
+  if (window.ExcelJS) return Promise.resolve(true);
+  if (excelLoadPromise) return excelLoadPromise;
+
+  excelLoadPromise = new Promise(resolve => {
+    let idx = 0;
+    function tryNext() {
+      if (window.ExcelJS) return resolve(true);
+      if (idx >= EXCEL_CDNS.length) {
+        excelLoadPromise = null;
+        return resolve(false);
+      }
+      const url = EXCEL_CDNS[idx++];
+      const s = document.createElement('script');
+      const timer = setTimeout(() => { s.remove(); tryNext(); }, 8000);
+      s.src = url;
+      s.onload = () => { clearTimeout(timer); window.ExcelJS ? resolve(true) : tryNext(); };
+      s.onerror = () => { clearTimeout(timer); s.remove(); tryNext(); };
+      document.head.appendChild(s);
+    }
+    tryNext();
+  });
+  return excelLoadPromise;
+}
+
+// Tải ngầm ExcelJS lúc trang rảnh để điện thoại bấm xuất là có ngay
+function preloadExcelIdle() {
+  const run = () => { if (!window.ExcelJS) loadExcelJS().catch(() => {}); };
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 2500);
+}
+
+// UI tiến độ
+function showProgress(text, pct = 0) {
+  const ov = document.getElementById('progressOverlay');
+  ov.classList.remove('hidden');
+  document.getElementById('progressText').textContent = text;
+  document.getElementById('progressBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+}
+function updateProgress(text, pct) {
+  document.getElementById('progressText').textContent = text;
+  document.getElementById('progressBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+}
+function hideProgress() {
+  document.getElementById('progressOverlay').classList.add('hidden');
+}
+function nextTick() {
+  return new Promise(r => setTimeout(r, 12));
+}
+
+// Style dùng chung để giảm cấp phát bộ nhớ trên điện thoại
+const THIN_BORDER = {
+  top: { style: 'thin', color: { argb: 'FFCBD5E0' } },
+  left: { style: 'thin', color: { argb: 'FFCBD5E0' } },
+  bottom: { style: 'thin', color: { argb: 'FFCBD5E0' } },
+  right: { style: 'thin', color: { argb: 'FFCBD5E0' } }
+};
+const DARK_BORDER = {
+  top: { style: 'thin', color: { argb: 'FF1A365D' } },
+  left: { style: 'thin', color: { argb: 'FF1A365D' } },
+  bottom: { style: 'thin', color: { argb: 'FF1A365D' } },
+  right: { style: 'thin', color: { argb: 'FF1A365D' } }
+};
+
+async function buildClassSheetExcel(wb, cls) {
+  const ws = wb.addWorksheet(cls.slice(0, 31), {
+    views: [{ state: 'frozen', ySplit: 7 }],
+    pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+  });
+  const regMap = buildRegMap();
+  const students = sortByGivenName(state.students.filter(s => s.className === cls));
+
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}, ngày ${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+  const lockStr = state.locked && state.lockedAt
+    ? `  |  ĐÃ CHỐT DANH SÁCH lúc ${new Date(state.lockedAt).toLocaleString('vi-VN')}`
+    : '';
+
+  ws.columns = [
+    { width: 7 }, { width: 28 }, { width: 10 }, { width: 14 },
+    { width: 16 }, { width: 17 }, { width: 14, hidden: true }
+  ];
+
+  ws.mergeCells('A1:G1');
+  ws.getCell('A1').value = `DANH SÁCH THỐNG KÊ ĐĂNG KÝ - LỚP ${cls.toUpperCase()}`;
+  ws.getCell('A1').font = { name: 'Arial', size: 15, bold: true, color: { argb: 'FF1A365D' } };
+  ws.getCell('A1').alignment = { horizontal: 'left', vertical: 'middle' };
+  ws.getRow(1).height = 28;
+
+  ws.mergeCells('A2:G2');
+  ws.getCell('A2').value = `Cập nhật: ${timeStr}  |  Tổng sĩ số: ${students.length} học sinh  |  Tích '✓' tại cột 'Có đăng ký' hoặc 'Không đăng ký'${lockStr}`;
+  ws.getCell('A2').font = { name: 'Arial', size: 10, italic: true, color: { argb: 'FF4A5568' } };
+  ws.getCell('A2').alignment = { horizontal: 'left', vertical: 'middle' };
+  ws.getRow(2).height = 18;
+  ws.getRow(3).height = 6;
+
+  ws.mergeCells('A4:B4'); ws.mergeCells('C4:D4'); ws.mergeCells('F4:G4');
+  ws.getCell('A4').value = 'TỔNG SĨ SỐ';
+  ws.getCell('C4').value = 'CÓ ĐĂNG KÝ';
+  ws.getCell('E4').value = 'KHÔNG ĐĂNG KÝ';
+  ws.getCell('F4').value = 'CHƯA PHẢN HỒI';
+
+  ['A4','B4','C4','D4','E4','F4','G4'].forEach(addr => {
+    const c = ws.getCell(addr);
+    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8F1FA' } };
+    c.border = DARK_BORDER;
+    c.font = { name: 'Arial', size: 9.5, bold: true, color: { argb: 'FF1A365D' } };
+    c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+  });
+  ws.getRow(4).height = 20;
+
+  const headerRow = 7;
+  const firstData = 8;
+  const lastData = firstData + Math.max(students.length, 1) - 1;
+
+  ws.mergeCells('A5:B5'); ws.mergeCells('C5:D5'); ws.mergeCells('F5:G5');
+  ws.getCell('A5').value = { formula: `COUNTA(B${firstData}:B${lastData})`, result: students.length };
+  ws.getCell('C5').value = { formula: `COUNTIF(D${firstData}:D${lastData},"✓")`, result: 0 };
+  ws.getCell('E5').value = { formula: `COUNTIF(E${firstData}:E${lastData},"✓")`, result: 0 };
+  ws.getCell('F5').value = { formula: `A5-C5-E5`, result: 0 };
+  ['A5','B5','C5','D5','E5','F5','G5'].forEach(addr => {
+    const c = ws.getCell(addr);
+    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8F1FA' } };
+    c.border = DARK_BORDER;
+    c.font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FF1A365D' } };
+    c.alignment = { horizontal: 'center', vertical: 'middle' };
+  });
+  ws.getRow(5).height = 26;
+  ws.getRow(6).height = 6;
+
+  ws.getRow(headerRow).values = ['STT', 'Họ và tên', 'Lớp', 'Có đăng ký', 'Không đăng ký', 'Ghi chú', 'Tên'];
+  ws.getRow(headerRow).height = 24;
+  for (let col = 1; col <= 7; col++) {
+    const c = ws.getRow(headerRow).getCell(col);
+    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A365D' } };
+    c.font = { name: 'Arial', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+    c.alignment = { horizontal: 'center', vertical: 'middle' };
+    c.border = DARK_BORDER;
+  }
+
+  let yesCount = 0, noCount = 0;
+  students.forEach((s, idx) => {
+    const st = getStudentStatus(s, regMap);
+    if (st === 'yes') yesCount++;
+    else if (st === 'no') noCount++;
+
+    const rowIdx = firstData + idx;
+    const row = ws.getRow(rowIdx);
+    row.height = 20;
+
+    let yesMark = '', noMark = '', note = '';
+    if (st === 'yes') { yesMark = '✓'; note = 'Đã đăng ký'; }
+    else if (st === 'no') { noMark = '✓'; note = 'Không đăng ký'; }
+    else { note = 'Chưa phản hồi'; }
+
+    row.values = [idx + 1, normName(s.name), s.className, yesMark, noMark, note, getGivenName(s.name)];
+
+    for (let col = 1; col <= 7; col++) {
+      const c = row.getCell(col);
+      c.border = THIN_BORDER;
+      let fontColor = 'FF1A202C', italic = false, bold = false;
+      if (col === 2 && st === 'yes') bold = true;
+      if (col === 6) {
+        italic = true; bold = true;
+        fontColor = st === 'yes' ? 'FF276749' : st === 'no' ? 'FF9B2C2C' : 'FF718096';
+        if (st === 'pending') bold = false;
+      }
+      c.font = { name: 'Arial', size: 10.5, bold, italic, color: { argb: fontColor } };
+      c.alignment = { horizontal: (col === 2 ? 'left' : 'center'), vertical: 'middle' };
+
+      if (col === 4 && st === 'yes') {
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFC6F6D5' } };
+        c.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FF22543D' } };
+      }
+      if (col === 5 && st === 'no') {
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFED7D7' } };
+        c.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FF742A2A' } };
+      }
+    }
+  });
+
+  const pendingCount = students.length - yesCount - noCount;
+  ws.getCell('C5').value = { formula: `COUNTIF(D${firstData}:D${lastData},"✓")`, result: yesCount };
+  ws.getCell('E5').value = { formula: `COUNTIF(E${firstData}:E${lastData},"✓")`, result: noCount };
+  ws.getCell('F5').value = { formula: `A5-C5-E5`, result: pendingCount };
+
+  ws.getColumn(7).hidden = true;
+  ws.autoFilter = { from: `A${headerRow}`, to: `G${headerRow}` };
+}
+
+async function buildSummarySheetExcel(wb) {
+  const ws = wb.addWorksheet('Tổng hợp & Biểu đồ', {
+    views: [{ state: 'frozen', ySplit: 4 }]
+  });
+  const classes = [...new Set(state.students.map(s => s.className))].sort();
+  const regMap = buildRegMap();
+
+  ws.columns = [
+    { width: 7 }, { width: 12 }, { width: 10 }, { width: 14 },
+    { width: 16 }, { width: 16 }, { width: 12 }, { width: 26 }
+  ];
+
+  ws.mergeCells('A1:H1');
+  ws.getCell('A1').value = 'TỔNG HỢP ĐĂNG KÝ MUA SÁCH NĂM HỌC 2027 - 2028';
+  ws.getCell('A1').font = { name: 'Arial', size: 15, bold: true, color: { argb: 'FF1A365D' } };
+  ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(1).height = 28;
+
+  ws.mergeCells('A2:H2');
+  const lockStr = state.locked && state.lockedAt
+    ? ` | ĐÃ CHỐT lúc ${new Date(state.lockedAt).toLocaleString('vi-VN')}`
+    : '';
+  ws.getCell('A2').value = `Cập nhật: ${new Date().toLocaleString('vi-VN')}${lockStr}`;
+  ws.getCell('A2').font = { name: 'Arial', size: 10, italic: true, color: { argb: 'FF4A5568' } };
+  ws.getCell('A2').alignment = { horizontal: 'center' };
+  ws.getRow(2).height = 18;
+  ws.getRow(3).height = 8;
+
+  const headerRow = 4;
+  ws.getRow(headerRow).values = ['STT', 'Lớp', 'Sĩ số', 'Có đăng ký', 'Không đăng ký', 'Chưa phản hồi', 'Tỉ lệ Có ĐK', 'Biểu đồ'];
+  ws.getRow(headerRow).height = 24;
+
+  for (let c = 1; c <= 8; c++) {
+    const cell = ws.getRow(headerRow).getCell(c);
+    cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF1A365D'} };
+    cell.font = { name:'Arial', size:10.5, bold:true, color:{argb:'FFFFFFFF'} };
+    cell.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+    cell.border = DARK_BORDER;
+  }
+
+  let totalStudents = 0, totalYes = 0, totalNo = 0, totalPending = 0;
+  classes.forEach((cls, idx) => {
+    const sts = state.students.filter(s => s.className === cls);
+    let yes = 0, no = 0, pending = 0;
+    sts.forEach(s => {
+      const st = getStudentStatus(s, regMap);
+      if (st === 'yes') yes++;
+      else if (st === 'no') no++;
+      else pending++;
+    });
+    totalStudents += sts.length;
+    totalYes += yes;
+    totalNo += no;
+    totalPending += pending;
+
+    const sheetName = cls.slice(0, 31).replace(/'/g, "''");
+    const rowIdx = headerRow + 1 + idx;
+    const row = ws.getRow(rowIdx);
+    row.height = 20;
+    row.getCell(1).value = idx + 1;
+    row.getCell(2).value = cls;
+    row.getCell(3).value = { formula: `'${sheetName}'!A5`, result: sts.length };
+    row.getCell(4).value = { formula: `'${sheetName}'!C5`, result: yes };
+    row.getCell(5).value = { formula: `'${sheetName}'!E5`, result: no };
+    row.getCell(6).value = { formula: `'${sheetName}'!F5`, result: pending };
+    row.getCell(7).value = { formula: `IF(C${rowIdx}=0,0,ROUND(D${rowIdx}/C${rowIdx}*100,0))`, result: sts.length ? Math.round(yes/sts.length*100) : 0 };
+    row.getCell(8).value = { formula: `REPT("█",ROUND(G${rowIdx}/10,0))&REPT("░",10-ROUND(G${rowIdx}/10,0))&" "&G${rowIdx}&"%"`, result: '' };
+
+    for (let c = 1; c <= 8; c++) {
+      const cell = row.getCell(c);
+      cell.border = THIN_BORDER;
+      cell.font = { name:'Arial', size:10.5, bold:(c===2) };
+      cell.alignment = { horizontal:(c===8?'left':'center'), vertical:'middle' };
+    }
+  });
+
+  const totalRowIdx = headerRow + 1 + classes.length;
+  const totalRow = ws.getRow(totalRowIdx);
+  totalRow.height = 24;
+  totalRow.getCell(1).value = 'TỔNG';
+  totalRow.getCell(2).value = '';
+  totalRow.getCell(3).value = { formula: `SUM(C${headerRow+1}:C${totalRowIdx-1})`, result: totalStudents };
+  totalRow.getCell(4).value = { formula: `SUM(D${headerRow+1}:D${totalRowIdx-1})`, result: totalYes };
+  totalRow.getCell(5).value = { formula: `SUM(E${headerRow+1}:E${totalRowIdx-1})`, result: totalNo };
+  totalRow.getCell(6).value = { formula: `SUM(F${headerRow+1}:F${totalRowIdx-1})`, result: totalPending };
+  totalRow.getCell(7).value = { formula: `IF(C${totalRowIdx}=0,0,ROUND(D${totalRowIdx}/C${totalRowIdx}*100,0))`, result: totalStudents ? Math.round(totalYes/totalStudents*100) : 0 };
+  totalRow.getCell(8).value = { formula: `REPT("█",ROUND(G${totalRowIdx}/10,0))&REPT("░",10-ROUND(G${totalRowIdx}/10,0))&" "&G${totalRowIdx}&"%"`, result: '' };
+
+  for (let c = 1; c <= 8; c++) {
+    const cell = totalRow.getCell(c);
+    cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFEFCBF'} };
+    cell.font = { name:'Arial', size:11, bold:true, color:{argb:'FF1A365D'} };
+    cell.alignment = { horizontal:(c===8?'left':'center'), vertical:'middle' };
+    cell.border = {
+      top:{style:'medium',color:{argb:'FF1A365D'}}, left:{style:'thin',color:{argb:'FFCBD5E0'}},
+      bottom:{style:'thin',color:{argb:'FFCBD5E0'}}, right:{style:'thin',color:{argb:'FFCBD5E0'}}
+    };
+  }
+}
+
+// Fallback xuất file Excel-HTML (.xls) nếu không tải được ExcelJS (mạng yếu)
+function fallbackExportClassHTML(cls) {
+  const regMap = buildRegMap();
+  const students = sortByGivenName(state.students.filter(s => s.className === cls));
+  let yes = 0, no = 0, pending = 0;
+  students.forEach(s => {
+    const st = getStudentStatus(s, regMap);
+    if (st === 'yes') yes++; else if (st === 'no') no++; else pending++;
+  });
+  const rows = students.map((s, i) => {
+    const st = getStudentStatus(s, regMap);
+    return `<tr>
+      <td align="center">${i + 1}</td>
+      <td style="${st === 'yes' ? 'font-weight:bold;' : ''}">${escapeHtml(normName(s.name))}</td>
+      <td align="center">${escapeHtml(s.className)}</td>
+      <td align="center" style="${st === 'yes' ? 'background:#C6F6D5;font-weight:bold;color:#22543D;' : ''}">${st === 'yes' ? '✓' : ''}</td>
+      <td align="center" style="${st === 'no' ? 'background:#FED7D7;font-weight:bold;color:#742A2A;' : ''}">${st === 'no' ? '✓' : ''}</td>
+      <td style="font-style:italic;${st === 'yes' ? 'color:#276749;font-weight:bold;' : st === 'no' ? 'color:#9B2C2C;font-weight:bold;' : 'color:#718096;'}">
+        ${st === 'yes' ? 'Đã đăng ký' : st === 'no' ? 'Không đăng ký' : 'Chưa phản hồi'}
+      </td>
+    </tr>`;
+  }).join('');
+
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+  <head><meta charset="utf-8"></head><body>
+  <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;font-family:Arial;font-size:11pt">
+    <tr><td colspan="6" style="font-size:14pt;font-weight:bold;color:#1A365D;border:none">DANH SÁCH THỐNG KÊ ĐĂNG KÝ - LỚP ${escapeHtml(cls.toUpperCase())}</td></tr>
+    <tr><td colspan="6" style="font-style:italic;font-size:9pt;border:none">Tổng sĩ số: ${students.length} | Có ĐK: ${yes} | Không ĐK: ${no} | Chưa PH: ${pending}${state.locked ? ' | ĐÃ CHỐT' : ''}</td></tr>
+    <tr style="background:#1A365D;color:#fff;font-weight:bold;text-align:center">
+      <td>STT</td><td>Họ và tên</td><td>Lớp</td><td>Có đăng ký</td><td>Không đăng ký</td><td>Ghi chú</td>
+    </tr>
+    ${rows}
+  </table></body></html>`;
+
+  triggerDownloadBlob(new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
+    `danh-sach-dang-ky-${safeFilename(cls)}-${today()}.xls`);
+  toast('📊 Đã xuất file Excel (chế độ tương thích)');
+}
+
+function triggerDownloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 60000); // giữ URL 60s cho iOS/Safari tải ổn định
+}
+
+// Xuất file tối ưu cho điện thoại & máy tính
+async function deliverWorkbook(wb, filename) {
+  await nextTick();
+  const buf = await wb.xlsx.writeBuffer();
+  const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const blob = new Blob([buf], { type: mime });
+  const ua = navigator.userAgent || '';
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+  const isInApp = /Zalo|FBAN|FBAV|Messenger|MicroMessenger/i.test(ua);
+
+  // 1) Trên mobile: ưu tiên Web Share API để mở bảng Chia sẻ / Lưu file / Gửi Zalo / Mở WPS
+  try {
+    if (isMobile && navigator.share && typeof File === 'function') {
+      const file = new File([blob], filename, { type: mime });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return 'shared';
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return 'aborted';
+  }
+
+  // 2) Nếu đang trong Zalo/Facebook webview mà không share được -> cảnh báo mở trình duyệt
+  if (isMobile && isInApp) {
+    toast('⚠️ Đang mở trong Zalo/FB. Nếu không thấy file, bấm ⋯ góc phải → Mở bằng trình duyệt', 'error');
+  }
+
+  // 3) Tải trực tiếp
+  triggerDownloadBlob(blob, filename);
+  return 'downloaded';
+}
+
+async function exportCurrentClassExcel() {
+  if (!state.currentTeacherClass) return toast('Chưa chọn lớp', 'error');
+  const cls = state.currentTeacherClass;
+  showProgress('Đang chuẩn bị xuất lớp ' + cls + '...', 20);
+  await nextTick();
+
+  const ok = await loadExcelJS();
+  if (!ok || !window.ExcelJS) {
+    hideProgress();
+    fallbackExportClassHTML(cls);
+    return;
+  }
+
+  try {
+    showProgress('Đang tạo bảng tính lớp ' + cls + '...', 60);
+    await nextTick();
+    const wb = new ExcelJS.Workbook();
+    await buildClassSheetExcel(wb, cls);
+    showProgress('Đang đóng gói file...', 90);
+    const suffix = state.locked ? '-da-chot' : '';
+    const res = await deliverWorkbook(wb, `danh-sach-dang-ky-${safeFilename(cls)}${suffix}-${today()}.xlsx`);
+    hideProgress();
+    if (res === 'downloaded') toast('📊 Đã tải file Excel lớp ' + cls);
+  } catch (err) {
+    hideProgress();
+    fallbackExportClassHTML(cls);
+  }
+}
+
+async function exportAllExcel() {
+  const classes = [...new Set(state.students.map(s => s.className))].sort();
+  if (classes.length === 0) return toast('Chưa có học sinh', 'error');
+
+  showProgress('Đang chuẩn bị xuất tất cả lớp...', 5);
+  await nextTick();
+
+  const ok = await loadExcelJS();
+  if (!ok || !window.ExcelJS) {
+    hideProgress();
+    return fallbackExportClassHTML(classes[0]);
+  }
+
+  try {
+    const wb = new ExcelJS.Workbook();
+    const totalSteps = classes.length + 1;
+    for (let i = 0; i < classes.length; i++) {
+      const cls = classes[i];
+      const pct = Math.round(((i + 1) / totalSteps) * 85) + 5;
+      updateProgress(`Đang tạo lớp ${cls} (${i + 1}/${classes.length})...`, pct);
+      await buildClassSheetExcel(wb, cls);
+      await nextTick(); // nhường luồng cho UI điện thoại không bị treo
+    }
+
+    updateProgress('Đang tạo sheet Tổng hợp & Biểu đồ...', 92);
+    await nextTick();
+    await buildSummarySheetExcel(wb);
+
+    updateProgress('Đang đóng gói file...', 97);
+    await nextTick();
+    const suffix = state.locked ? '-da-chot' : '';
+    const res = await deliverWorkbook(wb, `tong-hop-dang-ky-sach${suffix}-${today()}.xlsx`);
+    hideProgress();
+    if (res === 'downloaded') toast('📊 Đã tải file Excel tổng hợp');
+  } catch (err) {
+    hideProgress();
+    toast('Lỗi xuất Excel: ' + err.message, 'error');
+  }
+}
+
+// ================= COPY ZALO =================
 function getPendingStudents(classFilter = null) {
   const regMap = buildRegMap();
   return state.students.filter(s => {
     if (classFilter && s.className !== classFilter) return false;
-    return !(keyOf(s) in regMap);
+    return getStudentStatus(s, regMap) === 'pending';
   });
 }
 
-// ========== EXCEL & CSV ==========
-function buildClassSheetData(className) {
-  const regMap = buildRegMap();
-  const students = state.students
-    .filter(s => s.className === className)
-    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
-
-  const data = [['STT', 'Họ tên', 'Lớp', 'Có đăng ký', 'Không đăng ký']];
-  let totalYes = 0, totalNo = 0;
-
-  students.forEach((s, i) => {
-    const reg = regMap[keyOf(s)];
-    let yes = '', no = '';
-    if (reg) {
-      if (reg.registered) { yes = '✓'; totalYes++; }
-      else { no = '✓'; totalNo++; }
-    }
-    data.push([i + 1, s.name, s.className, yes, no]);
-  });
-  data.push(['TỔNG', '', '', totalYes, totalNo]);
-  return { data, totalYes, totalNo, totalNone: students.length - totalYes - totalNo };
-}
-
-function buildSummarySheetData() {
-  const classesWithStudents = [...new Set(state.students.map(s => s.className))].sort();
-  const regMap = buildRegMap();
-  const data = [['Lớp', 'Sĩ số', 'Có đăng ký', 'Không đăng ký', 'Chưa phản hồi']];
-  let sumTotal = 0, sumYes = 0, sumNo = 0, sumNone = 0;
-
-  classesWithStudents.forEach(cls => {
-    const students = state.students.filter(s => s.className === cls);
-    let yes = 0, no = 0, none = 0;
-    students.forEach(s => {
-      const k = keyOf(s);
-      if (k in regMap) {
-        if (regMap[k].registered) yes++; else no++;
-      } else none++;
-    });
-    data.push([cls, students.length, yes, no, none]);
-    sumTotal += students.length; sumYes += yes; sumNo += no; sumNone += none;
-  });
-  data.push(['TỔNG', sumTotal, sumYes, sumNo, sumNone]);
-  return { data };
-}
-
-function exportClassToWorkbook(wb, className) {
-  const { data } = buildClassSheetData(className);
-  const ws = XLSX.utils.aoa_to_sheet(data);
-  ws['!cols'] = [{ wch: 6 }, { wch: 28 }, { wch: 10 }, { wch: 14 }, { wch: 16 }];
-  XLSX.utils.book_append_sheet(wb, ws, className.slice(0, 31));
-}
-
-function downloadCurrentClassExcel() {
-  if (!state.currentTeacherClass) return toast('Chưa chọn lớp', 'error');
-  const cls = state.currentTeacherClass;
-  const wb = XLSX.utils.book_new();
-  exportClassToWorkbook(wb, cls);
-  XLSX.writeFile(wb, `dang-ky-sach-${safeFilename(cls)}-${today()}.xlsx`);
-  toast(`📊 Đã tải Excel lớp ${cls}`);
-}
-
-function downloadAllExcel() {
-  const classesWithStudents = [...new Set(state.students.map(s => s.className))].sort();
-  if (classesWithStudents.length === 0) return toast('Chưa có học sinh', 'error');
-  const wb = XLSX.utils.book_new();
-  const summary = buildSummarySheetData();
-  const wsSummary = XLSX.utils.aoa_to_sheet(summary.data);
-  wsSummary['!cols'] = [{ wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 16 }, { wch: 18 }];
-  XLSX.utils.book_append_sheet(wb, wsSummary, 'Tổng hợp');
-  classesWithStudents.forEach(cls => exportClassToWorkbook(wb, cls));
-  XLSX.writeFile(wb, `dang-ky-sach-tat-ca-${today()}.xlsx`);
-  toast(`📊 Đã tải Excel ${classesWithStudents.length + 1} sheet`);
-}
-
-function buildClassCSV(className) {
-  const { data } = buildClassSheetData(className);
-  return data.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
-}
-function triggerDownload(content, filename) {
-  const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename; a.click();
-  URL.revokeObjectURL(url);
-}
-function downloadAllCSV() {
-  const classesWithStudents = [...new Set(state.students.map(s => s.className))].sort();
-  if (classesWithStudents.length === 0) return toast('Chưa có học sinh', 'error');
-  classesWithStudents.forEach((cls, i) => {
-    setTimeout(() => {
-      triggerDownload(buildClassCSV(cls), `dang-ky-sach-${safeFilename(cls)}-${today()}.csv`);
-    }, i * 300);
-  });
-  toast(`⬇️ Đang tải ${classesWithStudents.length} file CSV`);
-}
-
-// ========== COPY ZALO ==========
 function copyPendingAll() {
   const pending = getPendingStudents();
   if (pending.length === 0) return toast('🎉 Tất cả học sinh đã phản hồi!');
   const byClass = {};
-  pending.forEach(s => {
-    if (!byClass[s.className]) byClass[s.className] = [];
-    byClass[s.className].push(s.name);
-  });
-  let text = `📚 NHẮC NHỞ ĐĂNG KÝ SÁCH\n\nCác em chưa đăng ký mua sách (${pending.length} HS):\n\n`;
+  pending.forEach(s => { if (!byClass[s.className]) byClass[s.className] = []; byClass[s.className].push(s.name); });
+  let text = `📚 NHẮC NHỞ ĐĂNG KÝ MUA SÁCH\n\nCác em chưa phản hồi (${pending.length} HS):\n\n`;
   Object.keys(byClass).sort().forEach(cls => {
     text += `🏫 Lớp ${cls} (${byClass[cls].length} HS):\n`;
-    byClass[cls].sort((a, b) => a.localeCompare(b, 'vi')).forEach((name, i) => {
-      text += `  ${i + 1}. ${name}\n`;
-    });
+    sortByGivenName(byClass[cls]).forEach((name, i) => { text += `  ${i + 1}. ${normName(name)}\n`; });
     text += `\n`;
   });
   text += `👉 Vui lòng đăng ký trước hạn. Cảm ơn!`;
-  copyToClipboard(text, `Đã copy ${pending.length} HS chưa đăng ký`);
+  copyToClipboard(text, `Đã copy ${pending.length} HS chưa phản hồi`);
 }
 
 function copyPendingCurrentClass() {
@@ -784,10 +1357,8 @@ function copyPendingCurrentClass() {
   const cls = state.currentTeacherClass;
   const pending = getPendingStudents(cls);
   if (pending.length === 0) return toast(`🎉 Lớp ${cls} đã phản hồi hết!`);
-  let text = `📚 NHẮC NHỞ ĐĂNG KÝ SÁCH - LỚP ${cls}\n\nCác em chưa đăng ký mua sách (${pending.length} HS):\n\n`;
-  pending.sort((a, b) => a.name.localeCompare(b.name, 'vi')).forEach((s, i) => {
-    text += `${i + 1}. ${s.name}\n`;
-  });
+  let text = `📚 NHẮC NHỞ ĐĂNG KÝ SÁCH - LỚP ${cls}\n\nCác em chưa phản hồi (${pending.length} HS):\n\n`;
+  sortByGivenName(pending).forEach((s, i) => { text += `${i + 1}. ${normName(s.name)}\n`; });
   text += `\n👉 Vui lòng đăng ký trước hạn. Cảm ơn!`;
   copyToClipboard(text, `Đã copy ${pending.length} HS lớp ${cls}`);
 }
@@ -795,30 +1366,27 @@ function copyPendingCurrentClass() {
 function copyToClipboard(text, successMsg) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => toast('📋 ' + successMsg)).catch(() => fallbackCopy(text, successMsg));
-  } else {
-    fallbackCopy(text, successMsg);
-  }
+  } else fallbackCopy(text, successMsg);
 }
 function fallbackCopy(text, successMsg) {
   const ta = document.createElement('textarea');
   ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); toast('📋 ' + successMsg); }
-  catch { toast('Không copy được', 'error'); prompt('Copy nội dung sau:', text); }
+  try { document.execCommand('copy'); toast('📋 ' + successMsg); } catch { prompt('Copy:', text); }
   document.body.removeChild(ta);
 }
 
-// ========== ADMIN ==========
+// ================= ADMIN =================
 function checkAdminPass() {
   const input = document.getElementById('adminPassInput').value;
-  const errorEl = document.getElementById('adminPassError');
+  const err = document.getElementById('adminPassError');
   if (input === state.adminPass) {
     state.isAdminUnlocked = true;
     document.getElementById('adminLock').classList.add('hidden');
     document.getElementById('adminContent').classList.remove('hidden');
     loadAdmin();
   } else {
-    errorEl.textContent = '❌ Mật khẩu không đúng';
+    err.textContent = '❌ Mật khẩu không đúng';
     document.getElementById('adminPassInput').value = '';
   }
 }
@@ -826,60 +1394,47 @@ function lockAdmin() {
   state.isAdminUnlocked = false;
   document.getElementById('adminLock').classList.remove('hidden');
   document.getElementById('adminContent').classList.add('hidden');
-  document.getElementById('adminPassInput').value = '';
-  document.getElementById('adminPassError').textContent = '';
 }
-
 function loadAdmin() {
   renderClassPills();
   renderAdminSelects();
   renderAdminStudentList();
   document.getElementById('teacherPassSetting').value = state.teacherPass;
   document.getElementById('adminPassSetting').value = state.adminPass;
+  updateLockUI();
 }
-
 function renderClassPills() {
   const box = document.getElementById('classPills');
-  if (state.classes.length === 0) {
-    box.innerHTML = '<div style="color:#a0aec0; font-size:13px">Chưa có lớp nào</div>';
-    return;
-  }
+  if (state.classes.length === 0) { box.innerHTML = '<div style="color:#a0aec0; font-size:13px">Chưa có lớp nào</div>'; return; }
   box.innerHTML = state.classes.map(cls => {
     const count = state.students.filter(s => s.className === cls).length;
-    return `<span class="class-pill">
-      ${escapeHtml(cls)} (${count} HS)
-      <button onclick="removeClass('${escapeAttr(cls)}')" title="Xóa lớp">×</button>
-    </span>`;
+    return `<span class="class-pill">${escapeHtml(cls)} (${count})<button onclick="removeClass('${escapeAttr(cls)}')">×</button></span>`;
   }).join('');
 }
-
 function renderAdminSelects() {
   const opts = state.classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
   const sel1 = document.getElementById('adminStudentClass');
   const sel2 = document.getElementById('adminListClassSelect');
-  const prev1 = sel1.value, prev2 = sel2.value;
+  const p1 = sel1.value, p2 = sel2.value;
   sel1.innerHTML = '<option value="">-- Chọn lớp --</option>' + opts;
   sel2.innerHTML = '<option value="">-- Chọn lớp --</option>' + opts;
-  if (prev1) sel1.value = prev1;
-  if (prev2) sel2.value = prev2;
+  if (p1) sel1.value = p1;
+  if (p2) sel2.value = p2;
 }
-
 function addClass() {
   const input = document.getElementById('newClassInput');
   const name = input.value.trim();
   if (!name) return toast('Nhập tên lớp', 'error');
   if (state.classes.includes(name)) return toast('Lớp đã tồn tại', 'error');
-  state.classes.push(name);
-  state.classes.sort();
+  state.classes.push(name); state.classes.sort();
   saveClassesToFirebase();
   input.value = '';
   toast(`✅ Đã thêm lớp ${name}`);
 }
-
 function removeClass(className) {
   const count = state.students.filter(s => s.className === className).length;
   if (count > 0) {
-    if (!confirm(`Lớp ${className} có ${count} HS. Xóa lớp sẽ xóa luôn ${count} HS này. Tiếp tục?`)) return;
+    if (!confirm(`Lớp ${className} có ${count} HS. Xóa lớp và toàn bộ HS lớp này?`)) return;
     state.students = state.students.filter(s => s.className !== className);
     saveStudentsToFirebase();
   } else {
@@ -889,117 +1444,99 @@ function removeClass(className) {
   saveClassesToFirebase();
   toast(`🗑️ Đã xóa lớp ${className}`);
 }
-
 function addStudent() {
   const className = document.getElementById('adminStudentClass').value;
   const nameInput = document.getElementById('newStudentInput');
-  const name = nameInput.value.trim();
+  const name = normName(nameInput.value);
   if (!className) return toast('Chọn lớp trước', 'error');
   if (!name) return toast('Nhập tên HS', 'error');
-  const exists = state.students.some(s =>
-    s.name.toLowerCase() === name.toLowerCase() && s.className === className
-  );
+  const exists = state.students.some(s => s.name.toLowerCase() === name.toLowerCase() && s.className === className);
   if (exists) return toast('HS này đã có trong lớp', 'error');
   state.students.push({ name, className });
   saveStudentsToFirebase();
   nameInput.value = '';
   toast(`✅ Đã thêm ${name} vào ${className}`);
 }
-
 function bulkAddStudents() {
   const className = document.getElementById('adminStudentClass').value;
   const textarea = document.getElementById('bulkStudentInput');
-  const lines = textarea.value.split('\n').map(s => s.trim()).filter(Boolean);
+  const lines = textarea.value.split('\n').map(s => normName(s)).filter(Boolean);
   if (!className) return toast('Chọn lớp trước', 'error');
   if (lines.length === 0) return toast('Chưa nhập tên nào', 'error');
   let added = 0, skipped = 0;
   lines.forEach(name => {
-    const exists = state.students.some(s =>
-      s.name.toLowerCase() === name.toLowerCase() && s.className === className
-    );
-    if (exists) skipped++;
-    else { state.students.push({ name, className }); added++; }
+    const exists = state.students.some(s => s.name.toLowerCase() === name.toLowerCase() && s.className === className);
+    if (exists) skipped++; else { state.students.push({ name, className }); added++; }
   });
   saveStudentsToFirebase();
   textarea.value = '';
   toast(`✅ Đã thêm ${added} HS${skipped ? `, bỏ qua ${skipped} trùng` : ''}`);
 }
-
 function renderAdminStudentList() {
   const className = document.getElementById('adminListClassSelect').value;
   const label = document.getElementById('adminListClassLabel');
   const box = document.getElementById('adminStudentList');
-  if (!className) {
-    label.textContent = '--';
-    box.innerHTML = '<div class="empty">Chọn lớp để xem danh sách</div>';
-    return;
-  }
+  if (!className) { label.textContent = '--'; box.innerHTML = '<div class="empty">Chọn lớp để xem danh sách</div>'; return; }
   label.textContent = className;
-  const students = state.students
-    .filter(s => s.className === className)
-    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
-  if (students.length === 0) {
-    box.innerHTML = '<div class="empty">Lớp này chưa có HS</div>';
-    return;
-  }
+  const students = sortByGivenName(state.students.filter(s => s.className === className));
+  if (students.length === 0) { box.innerHTML = '<div class="empty">Lớp này chưa có HS</div>'; return; }
   box.innerHTML = students.map((s, i) => `
     <div class="student-item">
-      <div class="name">${i + 1}. ${escapeHtml(s.name)}</div>
-      <div class="actions">
-        <button onclick="removeStudent('${escapeAttr(s.name)}','${escapeAttr(className)}')">🗑️ Xóa</button>
-      </div>
-    </div>
-  `).join('');
+      <div class="name">${i + 1}. ${escapeHtml(normName(s.name))}</div>
+      <div><button onclick="removeStudent('${escapeAttr(s.name)}','${escapeAttr(className)}')">🗑️ Xóa</button></div>
+    </div>`).join('');
 }
-
 function removeStudent(name, className) {
   if (!confirm(`Xóa HS "${name}" khỏi lớp ${className}?`)) return;
   state.students = state.students.filter(s => !(s.name === name && s.className === className));
   saveStudentsToFirebase();
   toast(`🗑️ Đã xóa ${name}`);
 }
-
 function saveTeacherPass() {
   const val = document.getElementById('teacherPassSetting').value.trim();
-  if (val.length < 4) return toast('Mật khẩu phải từ 4 ký tự', 'error');
+  if (val.length < 4) return toast('Mật khẩu từ 4 ký tự', 'error');
   db.ref('settings/teacherPass').set(val);
   toast('✅ Đã đổi mật khẩu giáo viên');
 }
 function saveAdminPass() {
   const val = document.getElementById('adminPassSetting').value.trim();
-  if (val.length < 4) return toast('Mật khẩu phải từ 4 ký tự', 'error');
+  if (val.length < 4) return toast('Mật khẩu từ 4 ký tự', 'error');
   db.ref('settings/adminPass').set(val);
   toast('✅ Đã đổi mật khẩu quản trị');
 }
-
 function clearRegistrations() {
-  if (!confirm('Xóa TẤT CẢ đăng ký? Không thể hoàn tác!')) return;
+  if (!confirm('Xóa TẤT CẢ lượt đăng ký?')) return;
   db.ref('registrations').remove();
   toast('🗑️ Đã xóa tất cả đăng ký');
 }
 function resetAll() {
-  if (!confirm('Reset TOÀN BỘ trên Firebase về trống?')) return;
+  if (!confirm('Reset TOÀN BỘ dữ liệu trên Firebase (lớp, HS, đăng ký)?')) return;
   db.ref('/').remove();
-  toast('💥 Đã reset toàn bộ Firebase');
+  toast('💥 Đã reset toàn bộ');
 }
 
-// ========== UTILS ==========
-function today() { return new Date().toISOString().slice(0, 10); }
+// ================= UTILS =================
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
 function safeFilename(str) { return String(str).replace(/[^a-zA-Z0-9\-_]/g, '_'); }
 function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(str).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
 function escapeAttr(str) { return String(str).replace(/'/g, "\\'"); }
 function toast(msg, type='') {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
   const el = document.createElement('div');
   el.className = 'toast ' + type;
   el.textContent = msg;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 2500);
+  setTimeout(() => el.remove(), 3200);
 }
 
-// ========== INIT ==========
+// ================= KHỞI CHẠY =================
 initFirebaseListeners();
+preloadExcelIdle();
 </script>
 </body>
 </html>
